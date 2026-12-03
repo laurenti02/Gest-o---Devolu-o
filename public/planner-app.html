@@ -7,47 +7,44 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23060a14%22/><text x=%2250%22 y=%2266%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%23ff8a3d%22 font-family=%22Georgia,serif%22>P</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#060a14;
-  --ink-2:#0f1a30;
-  --paper:#060a14;
-  --paper-2:#f5f2ee;
-  --brass:#ff8a3d;
-  --brass-light:#ffa257;
-  --forest:#44d68e;
-  --forest-bg:rgba(68,214,142,.14);
-  --brick:#ff6672;
-  --brick-bg:rgba(255,102,114,.14);
-  --ochre:#ff9a52;
-  --ochre-bg:rgba(255,138,61,.14);
-  --text:#f5f2ee;
-  --text-mute:#93a0b8;
-  --line: rgba(255,255,255,.09);
-  --line-warm: rgba(255,140,64,.30);
-  --accent:#ff8a3d;
-  --accent-text:#ff9a52;
-  --accent-ink:#1a0a00;
-  --accent-soft: rgba(255,138,61,.12);
-  --grad-orange: linear-gradient(135deg, #ffa257 0%, #f26b1d 100%);
-  --surface-2: rgba(255,255,255,.055);
-  --surface-solid:#0b1324;
-  --font-display:'Sora', 'Segoe UI', system-ui, sans-serif;
-  --font-body:'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
-  --font-mono:'IBM Plex Mono', monospace;
-  --shadow-card: 0 12px 32px rgba(0,0,0,.35);
-  color-scheme: dark;
+  --ink:#000000;
+  --ink-2:#000000;
+  --paper:#f3f6fb;
+  --paper-2:#0b0d12;
+  --brass:#ff6a00;
+  --brass-light:#ff6a00;
+  --forest:#0a7d45;
+  --forest-bg:#e6f6ec;
+  --brick:#c62828;
+  --brick-bg:#fdecec;
+  --ochre:#e85d04;
+  --ochre-bg:#fff0e3;
+  --text:#0b0d12;
+  --text-mute:#5b6578;
+  --line:#dfe5ef;
+  --line-warm:#dfe5ef;
+  --accent:#ff6a00;
+  --accent-text:#e85d04;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(255,106,0,.10);
+  --grad-orange:linear-gradient(135deg,#ff7a12 0%,#ff6a00 100%);
+  --surface-2:#ffffff;
+  --surface-solid:#ffffff;
+  --font-display:'Archivo','Segoe UI',system-ui,sans-serif;
+  --font-body:'Archivo',-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --shadow-card:0 1px 2px rgba(10,20,40,.04);
+  color-scheme: light;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
   font-family:var(--font-body);
   color:var(--text);
-  background-color:var(--ink);
-  background-image:
-    radial-gradient(1100px 620px at 85% -10%, #132a5c 0%, transparent 60%),
-    radial-gradient(900px 600px at -10% 105%, rgba(242,107,29,.18) 0%, transparent 60%);
+  background-color:var(--paper);
   background-attachment:fixed;
   min-height:100vh;
 }
@@ -171,7 +168,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1)
   font-size:11.5px; font-weight:600; color:rgba(251,249,244,0.75); background:transparent;
   border:1px solid rgba(251,249,244,0.25); border-radius:6px; padding:6px 10px; cursor:pointer; width:100%;
 }
-.btn-logout:hover{background:rgba(255,255,255,0.08); color:var(--paper-2);}
+.btn-logout:hover{background:rgba(255,255,255,0.12); color:#fff;}
 #btnLogoutTop{display:none;}
 #btnChangePinTop{display:none;}
 
@@ -180,16 +177,14 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1)
 .app.visible{display:flex;}
 #loginScreen{
   min-height:100vh; display:flex; align-items:center; justify-content:center;
-  background-color:var(--ink);
-  background-image:
-    radial-gradient(1100px 620px at 85% -10%, #132a5c 0%, transparent 60%),
-    radial-gradient(900px 600px at -10% 105%, rgba(242,107,29,.18) 0%, transparent 60%);
-  background-attachment:fixed;
+  background-color:#0a3d91;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:28px 28px;
   padding:30px 16px;
 }
 .login-card{
   width:100%; max-width:420px;
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+  background: #ffffff;
   border:1px solid var(--line-warm);
   border-radius:18px; padding:34px 32px;
   box-shadow:var(--shadow-card);
@@ -246,7 +241,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1)
 .checkbox-row{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mute); margin-bottom:16px;}
 
 #pinModalOverlay{
-  display:none; position:fixed; inset:0; background:rgba(6,10,20,0.65); z-index:60;
+  display:none; position:fixed; inset:0; background:rgba(10,20,40,0.55); z-index:60;
   align-items:center; justify-content:center; padding:16px;
 }
 #pinModalOverlay.visible{display:flex;}
@@ -263,7 +258,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1)
   align-items:center;
   justify-content:space-between;
   padding:22px 36px;
-  background: rgba(6,10,20,.6);
+  background: var(--paper);
   backdrop-filter: blur(8px);
   border-bottom:1px solid var(--line);
   position:sticky;
@@ -348,7 +343,7 @@ a.btn{text-decoration:none;}
   gap:14px;
 }
 .kpi-card{
-  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  background: #ffffff;
   border:1px solid var(--line-warm);
   border-radius:16px;
   padding:16px 18px;
@@ -392,7 +387,7 @@ a.btn{text-decoration:none;}
 
 /* ===== Tables ===== */
 .table-wrap{
-  background: linear-gradient(180deg, rgba(14,22,40,.9), rgba(9,14,27,.92));
+  background: #ffffff;
   border:1px solid var(--line);
   border-radius:16px;
   overflow:hidden;
@@ -407,7 +402,7 @@ thead th{
   text-transform:uppercase;
   letter-spacing:0.14em;
   color:var(--accent);
-  background:rgba(255,255,255,.025);
+  background:rgba(10,30,70,.035);
   padding:11px 12px;
   white-space:nowrap;
 }
@@ -417,7 +412,7 @@ tbody td{
   vertical-align:middle;
 }
 tbody tr:last-child td{border-bottom:none;}
-tbody tr:nth-child(even){background:rgba(255,255,255,.015);}
+tbody tr:nth-child(even){background:rgba(10,30,70,.035);}
 tbody tr:hover{background:var(--accent-soft);}
 td input[type=text], td input[type=number], td input[type=date], td select, td textarea{
   width:100%;
@@ -445,7 +440,7 @@ td input[type=number]{font-family:var(--font-mono);}
   justify-content:space-between;
   align-items:center;
   padding:12px 14px;
-  background:rgba(255,255,255,.03);
+  background:rgba(10,30,70,.035);
 }
 .total-tag{
   font-family:var(--font-mono);
@@ -491,7 +486,7 @@ select.pill-Pendente, select.pill-Emandamento, select.pill-Pendentedeprestacaode
 }
 .meta-row:last-child{border-bottom:none;}
 .meta-row.head{
-  background:rgba(255,255,255,.025);
+  background:rgba(10,30,70,.035);
   color:var(--accent);
   font-family:var(--font-display);
   font-size:10.5px;
@@ -519,10 +514,10 @@ select.pill-Pendente, select.pill-Emandamento, select.pill-Pendentedeprestacaode
 .agenda-toolbar input[type=date]{border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:13px; background:var(--surface-2); color:var(--text);}
 
 /* ===== Semanal ===== */
-.week-grid{display:grid; grid-template-columns:90px repeat(7,1fr); border:1px solid var(--line); border-radius:16px; overflow:hidden; background: linear-gradient(180deg, rgba(14,22,40,.9), rgba(9,14,27,.92)); box-shadow:var(--shadow-card);}
+.week-grid{display:grid; grid-template-columns:90px repeat(7,1fr); border:1px solid var(--line); border-radius:16px; overflow:hidden; background: #ffffff; box-shadow:var(--shadow-card);}
 .wg-cell{border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:0;}
-.wg-cell.head{background:rgba(255,255,255,.025); color:var(--accent); font-family:var(--font-display); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; padding:11px 8px; display:flex; align-items:center; justify-content:center; text-align:center;}
-.wg-cell.period-label{background:rgba(255,255,255,.02); font-size:11px; font-weight:700; color:var(--accent-text); font-family:var(--font-display); display:flex; align-items:center; justify-content:center; text-transform:uppercase; letter-spacing:.03em;}
+.wg-cell.head{background:rgba(10,30,70,.035); color:var(--accent); font-family:var(--font-display); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; padding:11px 8px; display:flex; align-items:center; justify-content:center; text-align:center;}
+.wg-cell.period-label{background:rgba(10,30,70,.035); font-size:11px; font-weight:700; color:var(--accent-text); font-family:var(--font-display); display:flex; align-items:center; justify-content:center; text-transform:uppercase; letter-spacing:.03em;}
 .wg-cell textarea{
   width:100%; height:100%; min-height:76px; border:none; background:transparent; resize:vertical; color:var(--text);
   padding:9px 10px; font-size:12.5px; line-height:1.4; font-family:var(--font-body);
@@ -588,6 +583,26 @@ select.pill-Pendente, select.pill-Emandamento, select.pill-Pendentedeprestacaode
 .login-shortcut-btn.alt{background:var(--surface-2); color:var(--paper-2); border:1px solid var(--line-warm);}
 .login-shortcut-btn.alt:hover{background:var(--accent-soft);}
 @media (max-width:520px){.login-shortcut-btn{padding:8px 12px; font-size:11.5px;}}
+
+/* ===== Visual do Leilão: menu preto, texto claro no menu, títulos pesados ===== */
+.sidebar{background:#000; border-right:none;}
+.brand{border-bottom:1px solid rgba(255,255,255,.14);}
+.brand-logo{background:transparent; padding:0 0 12px; justify-content:flex-start;}
+.brand-logo img{height:40px; width:auto; max-width:none;}
+.brand-mark{color:#ff6a00; font-weight:800; font-size:12px; letter-spacing:.1em;}
+.brand-title{color:#fff; font-weight:800; font-stretch:112%;}
+.navtab{clip-path:none; color:rgba(255,255,255,.78);}
+.navtab:hover{background:rgba(255,255,255,.08); color:#fff;}
+.navtab.active{background:rgba(255,106,0,.14); color:#fff; box-shadow:inset 0 -2px 0 #ff6a00;}
+.sidebar-foot{border-top:1px solid rgba(255,255,255,.14);}
+.sidebar-foot-label{color:rgba(255,255,255,.55);}
+.sidebar-gestor{color:#fff;}
+.btn-logout{color:#fff; border-color:rgba(255,255,255,.3);}
+h1,h2,h3,.view-title,.topbar-title{font-family:var(--font-display); font-weight:800; font-stretch:112%; letter-spacing:-.01em;}
+th{color:var(--text) !important; border-bottom:2px solid var(--text) !important;}
+.topbar{background:var(--paper) !important; backdrop-filter:none; border-bottom:none;}
+.topbar-title{font-size:32px;}
+.topbar-date{font-family:var(--font-body); font-size:13px;}
 </style>
 </head>
 <body>
@@ -641,7 +656,7 @@ select.pill-Pendente, select.pill-Emandamento, select.pill-Pendentedeprestacaode
 <div class="app" id="appRoot">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo"><img src="/logo-nautika.png" alt="Grupo Nautika"></div>
+      <div class="brand-logo"><img src="/logo-nautika-branca.png" alt="Grupo Nautika"></div>
       <div class="brand-mark">Escritório</div>
       <div class="brand-title">Planner Admin.<br>Comercial</div>
     </div>

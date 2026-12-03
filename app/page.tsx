@@ -99,9 +99,9 @@ export default function PaginaInicial() {
   return (
     <main className="flex-1 px-4 py-8">
       <div className="max-w-xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col gap-3 mb-5">
           <MarcaNTK subtitulo="Controle de Devoluções" />
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-end flex-wrap gap-x-5 gap-y-1">
             <Link
               href="/refaturamento"
               className="text-sm font-medium underline underline-offset-4"
@@ -131,6 +131,12 @@ export default function PaginaInicial() {
               Acesso interno
             </Link>
           </div>
+        </div>
+
+        <div className="ntk-hero mb-5">
+          <span className="ntk-hero-pill">Atendimento Nautika</span>
+          <h2>Solicite sua devolução.</h2>
+          <p>Registre a solicitação, receba o protocolo e acompanhe cada etapa.</p>
         </div>
 
         <div className="ntk-card p-6 sm:p-8">

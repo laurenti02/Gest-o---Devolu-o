@@ -1,306 +1,210 @@
 @import "tailwindcss";
 
-/* Visual igual ao do Planner: azul escuro, laranja, preto e branco */
-/* Visual igual ao app "Notas de Devolução": azul-marinho escuro, laranja, vidro */
+/* Visual igual ao site do Leilão (Nautika): fundo claro, topo preto, azul royal e laranja */
 :root {
-  --ntk-bg: #060a14;
-  --ntk-surface-solid: #0b1324;
-  --ntk-surface-2: rgba(255, 255, 255, 0.055);
-  --ntk-mute: #93a0b8;
-  /* --ntk-preto passa a ser a cor do TEXTO (claro); os fundos escuros usam --ntk-bg */
-  --ntk-preto: #f5f2ee;
-  --ntk-preto-suave: #93a0b8;
+  --ntk-bg: #f3f6fb;
+  --ntk-surface-solid: #ffffff;
+  --ntk-surface-2: #ffffff;
+  --ntk-mute: #5b6578;
+  /* --ntk-preto = cor do TEXTO (escuro); --ntk-negro = preto de cabeçalho/menu */
+  --ntk-preto: #0b0d12;
+  --ntk-preto-suave: #3d4659;
+  --ntk-negro: #000000;
   --ntk-branco: #ffffff;
-  --ntk-osso: #060a14;
-  --ntk-laranja: #ff8a3d;
-  --ntk-laranja-forte: #ff9a52;
-  --ntk-amarelo: #ffa257;
-  --ntk-accent-ink: #1a0a00;
-  --ntk-accent-soft: rgba(255, 138, 61, 0.12);
-  --ntk-grad: linear-gradient(135deg, #ffa257 0%, #f26b1d 100%);
-  --ntk-borda: rgba(255, 255, 255, 0.09);
-  --ntk-borda-quente: rgba(255, 140, 64, 0.3);
-  --ntk-verde: #44d68e;
-  --ntk-ok-bg: rgba(68, 214, 142, 0.14);
-  --ntk-vermelho: #ff6672;
-  --ntk-bad-bg: rgba(255, 102, 114, 0.14);
-  --ntk-azul: #7ea5ff;
-  --ntk-sombra: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --ntk-osso: #f3f6fb;
+  --ntk-laranja: #ff6a00;
+  --ntk-laranja-forte: #e85d04;
+  --ntk-amarelo: #ff8a1f;
+  --ntk-accent-ink: #ffffff;
+  --ntk-accent-soft: rgba(255, 106, 0, 0.1);
+  --ntk-grad: linear-gradient(135deg, #ff7a12 0%, #ff6a00 100%);
+  --ntk-borda: #dfe5ef;
+  --ntk-borda-quente: #dfe5ef;
+  --ntk-verde: #0a7d45;
+  --ntk-ok-bg: #e6f6ec;
+  --ntk-vermelho: #c62828;
+  --ntk-bad-bg: #fdecec;
+  --ntk-azul: #0a3d91;
+  --ntk-azul-vivo: #2f6bff;
+  --ntk-sombra: 0 1px 2px rgba(10, 20, 40, 0.04);
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Archivo", -apple-system, "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background-color: var(--ntk-bg);
-  background-image:
-    radial-gradient(900px 520px at 85% -5%, rgba(255, 138, 61, 0.16), transparent 60%),
-    radial-gradient(800px 500px at -5% 105%, rgba(60, 90, 170, 0.18), transparent 60%);
-  background-attachment: fixed;
   color: var(--ntk-preto);
   font-family: var(--font-body);
 }
-a { color: var(--ntk-laranja-forte); }
-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.7) sepia(1) saturate(4) hue-rotate(-15deg); cursor: pointer; }
+a { color: var(--ntk-azul-vivo); }
 .text-neutral-500, .text-neutral-600, .text-neutral-700 { color: var(--ntk-mute); }
 
 .font-display { font-family: var(--font-display); }
 .font-mono { font-family: var(--font-mono); }
 
+/* Títulos pesados e largos, como no Leilão */
+h1, h2, h3, .font-display, .ntk-topbar-title, .ntk-kpi-valor {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
 /* ============ Estrutura das telas internas ============ */
 .ntk-app { display: flex; min-height: 100vh; }
 
 .ntk-side {
-  width: 236px;
+  width: 244px;
   flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
-  border-right: 1px solid var(--ntk-borda);
-  padding: 28px 0 20px 0;
+  background: var(--ntk-negro);
+  padding: 26px 0 20px 0;
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 0;
   height: 100vh;
 }
-.ntk-side-brand {
-  padding: 0 22px 22px 22px;
-  border-bottom: 1px solid var(--ntk-borda);
-  margin-bottom: 14px;
-}
-.ntk-side-logo {
-  background: #fff;
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ntk-side-logo img { max-width: 100%; height: auto; display: block; }
+.ntk-side-brand { padding: 0 22px 20px 22px; border-bottom: 1px solid rgba(255,255,255,.14); margin-bottom: 14px; }
+.ntk-side-logo { padding: 0 0 12px 0; display: flex; align-items: center; }
+.ntk-side-logo img { height: 40px; width: auto; display: block; }
 .ntk-side-mark {
-  font-family: var(--font-display);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ntk-laranja-forte);
-  margin-bottom: 4px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ntk-laranja); margin-bottom: 4px;
 }
-.ntk-side-title {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
-  color: var(--ntk-preto);
-  line-height: 1.25;
-}
-.ntk-side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  overflow-y: auto;
-}
+.ntk-side-title { font-family: var(--font-display); font-stretch: 112%; font-size: 20px; font-weight: 800; color: #fff; line-height: 1.2; }
+.ntk-side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
 .ntk-side-link {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 8px 20px 8px 22px;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  width: 100%;
-  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+  display: flex; align-items: center; min-height: 44px; padding: 8px 22px;
+  color: rgba(255,255,255,.78); font-size: 14px; font-weight: 500; width: 100%;
+  transition: background .16s ease, color .16s ease;
 }
-.ntk-side-link:hover { background: rgba(255, 255, 255, 0.06); color: var(--ntk-preto); }
+.ntk-side-link:hover { background: rgba(255,255,255,.08); color: #fff; }
 .ntk-side-link[aria-current="page"] {
-  background: var(--ntk-accent-soft);
-  color: var(--ntk-laranja-forte);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--ntk-laranja);
+  color: #fff; font-weight: 700; box-shadow: inset 0 -2px 0 var(--ntk-laranja);
+  background: rgba(255,106,0,.14);
 }
-.ntk-side-foot {
-  padding: 16px 22px 0 22px;
-  border-top: 1px solid var(--ntk-borda);
-  margin-top: 14px;
-}
-.ntk-side-user {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ntk-preto);
-  margin-bottom: 2px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ntk-side-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ntk-laranja);
-  flex-shrink: 0;
-}
-.ntk-side-role {
-  font-size: 11px;
-  color: var(--ntk-mute);
-  margin-bottom: 10px;
-}
+.ntk-side-foot { padding: 16px 22px 0 22px; border-top: 1px solid rgba(255,255,255,.14); margin-top: 14px; }
+.ntk-side-user { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+.ntk-side-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ntk-laranja); flex-shrink: 0; }
+.ntk-side-role { font-size: 11.5px; color: rgba(255,255,255,.6); margin-bottom: 10px; }
 .ntk-side-sair {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ntk-preto);
-  background: transparent;
-  border: 1px solid var(--ntk-borda-quente);
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
-  width: 100%;
+  font-size: 12px; font-weight: 700; color: #fff; background: transparent;
+  border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 7px 10px; cursor: pointer; width: 100%;
 }
-.ntk-side-sair:hover { background: var(--ntk-accent-soft); }
+.ntk-side-sair:hover { background: rgba(255,255,255,.1); }
 
 .ntk-content { flex: 1; min-width: 0; background: transparent; min-height: 100vh; }
-.ntk-topbar {
-  padding: 22px 36px;
-  background: rgba(6, 10, 20, 0.72);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--ntk-borda-quente);
-  position: sticky;
-  top: 0;
-  z-index: 5;
-}
-.ntk-topbar-title {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--ntk-preto);
-}
-.ntk-topbar-date {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ntk-laranja-forte);
-  text-transform: capitalize;
-  margin-top: 2px;
-}
-.ntk-view { padding: 30px 36px 60px 36px; }
+.ntk-topbar { padding: 24px 36px 8px 36px; background: transparent; }
+.ntk-topbar-title { font-size: 34px; color: var(--ntk-preto); line-height: 1.1; }
+.ntk-topbar-date { font-size: 13px; color: var(--ntk-mute); text-transform: capitalize; margin-top: 6px; }
+.ntk-view { padding: 18px 36px 60px 36px; }
 
 @media (max-width: 880px) {
   .ntk-app { flex-direction: column; }
-  .ntk-side { width: 100%; height: auto; position: relative; padding: 14px 10px; }
+  .ntk-side { width: 100%; height: auto; position: relative; padding: 12px 10px; }
   .ntk-side-brand, .ntk-side-foot { display: none; }
   .ntk-side-nav { flex-direction: row; overflow-x: auto; }
-  .ntk-side-link { border-radius: 8px; white-space: nowrap; min-height: 38px; width: auto; }
-  .ntk-topbar { padding: 16px 18px; }
-  .ntk-view { padding: 20px 16px 40px 16px; }
+  .ntk-side-link { white-space: nowrap; min-height: 38px; width: auto; }
+  .ntk-topbar { padding: 16px 18px 4px 18px; }
+  .ntk-topbar-title { font-size: 26px; }
+  .ntk-view { padding: 14px 16px 40px 16px; }
 }
 
-/* ============ Tela de login (fundo escuro como o do Planner) ============ */
-.ntk-login {
-  min-height: 100vh;
-  background: transparent;
+/* ============ Marca no topo das telas públicas ============ */
+.ntk-brandbar {
+  background: var(--ntk-negro); border-radius: 14px; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.ntk-login .ntk-card {
-  border-radius: 14px;
-  border: 1px solid var(--ntk-borda-quente);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+.ntk-brandbar img { height: 38px; width: auto; display: block; }
+.ntk-brandbar-sub {
+  font-family: var(--font-display); font-stretch: 112%; font-weight: 800;
+  font-size: 15px; color: #fff; text-align: right; line-height: 1.15;
 }
+.ntk-brandbar-sub::before { content: "● "; color: var(--ntk-laranja); font-size: 10px; vertical-align: middle; }
+
+/* ============ Login ============ */
+.ntk-login { min-height: 100vh; background: transparent; }
+.ntk-login .ntk-card { border-radius: 16px; box-shadow: 0 20px 50px rgba(10, 30, 70, 0.12); }
 
 /* ============ Cartões ============ */
 .ntk-card {
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
-  border: 1px solid var(--ntk-borda-quente);
-  border-radius: 14px;
-  box-shadow: var(--ntk-sombra);
-  backdrop-filter: blur(8px);
+  background: #fff; border: 1px solid var(--ntk-borda); border-radius: 14px; box-shadow: var(--ntk-sombra);
 }
+/* Destaque preto, como o card "soma dos lances" */
+.ntk-card-negro { background: #000; color: #fff; border-color: #000; }
+.ntk-card-negro .ntk-kpi-valor { color: var(--ntk-laranja); }
 
-/* Indicadores */
 .ntk-kpi { padding: 16px 18px; }
-.ntk-kpi-valor {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.1;
-}
+.ntk-kpi-valor { font-size: 28px; line-height: 1.1; }
 
 /* ============ Botões ============ */
 .ntk-btn-primary {
-  background: var(--ntk-grad);
-  color: var(--ntk-accent-ink);
-  border-radius: 10px;
-  font-weight: 700;
-  transition: background 0.15s ease, transform 0.1s ease;
+  background: var(--ntk-laranja); color: #fff; border-radius: 6px; font-weight: 700;
+  transition: filter .15s ease, transform .1s ease;
 }
 .ntk-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .ntk-btn-primary:active:not(:disabled) { transform: scale(0.97); }
-.ntk-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.ntk-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 
 .ntk-btn-outline {
-  background: var(--ntk-surface-2);
-  border: 1px solid var(--ntk-borda-quente);
-  color: var(--ntk-preto);
-  border-radius: 10px;
-  font-weight: 600;
-  transition: background 0.15s ease, transform 0.1s ease;
+  background: #fff; border: 1px solid var(--ntk-borda); color: var(--ntk-preto);
+  border-radius: 6px; font-weight: 700; transition: background .15s ease, transform .1s ease;
 }
-.ntk-btn-outline:hover { background: var(--ntk-accent-soft); }
+.ntk-btn-outline:hover { background: #f3f6fb; border-color: #c9d2e1; }
 .ntk-btn-outline:active { transform: scale(0.97); }
 
 /* ============ Campos ============ */
 .ntk-input {
-  border: 1px solid var(--ntk-borda);
-  border-radius: 10px;
-  background: var(--ntk-surface-2);
-  color: var(--ntk-preto);
-  padding: 0.6rem 0.75rem;
-  width: 100%;
+  border: 1px solid #cfd7e4; border-radius: 6px; background: #fff; color: var(--ntk-preto);
+  padding: 0.6rem 0.75rem; width: 100%;
 }
-.ntk-input:focus { outline: 2px solid var(--ntk-laranja); outline-offset: -1px; background: rgba(255,255,255,.08); }
-.ntk-input::placeholder { color: var(--ntk-mute); }
-.ntk-input option { background: var(--ntk-surface-solid); color: var(--ntk-preto); }
+.ntk-input:focus { outline: 2px solid var(--ntk-azul-vivo); outline-offset: -1px; }
+.ntk-input::placeholder { color: #8a94a8; }
+.ntk-input option { background: #fff; color: var(--ntk-preto); }
 
 /* ============ Etiquetas e status ============ */
 .ntk-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px;
   border: 1px solid currentColor;
 }
-
 .ntk-pill {
-  display: inline-block;
-  padding: 0.18rem 0.65rem;
-  border-radius: 5px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  background: rgba(255,255,255,.08);
-  color: var(--ntk-preto);
+  display: inline-flex; align-items: center; font-size: .72rem; font-weight: 700; padding: .15rem .6rem;
+  border-radius: 999px; white-space: nowrap; background: #eef1f6; color: var(--ntk-preto);
 }
 .ntk-pill-ok   { background: var(--ntk-ok-bg); color: var(--ntk-verde); }
 .ntk-pill-bad  { background: var(--ntk-bad-bg); color: var(--ntk-vermelho); }
-.ntk-pill-warn { background: var(--ntk-accent-soft); color: var(--ntk-laranja-forte); }
-.ntk-pill-info { background: rgba(126,165,255,.14); color: var(--ntk-azul); }
+.ntk-pill-warn { background: #fff0e3; color: var(--ntk-laranja-forte); }
+.ntk-pill-info { background: #e8efff; color: var(--ntk-azul); }
 
 /* ============ Tabelas ============ */
 .ntk-table { border-collapse: collapse; }
 .ntk-table thead th {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ntk-laranja) !important;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--ntk-borda-quente) !important;
+  background: transparent; color: var(--ntk-preto) !important; font-size: 12px; font-weight: 700;
+  white-space: nowrap; border-bottom: 2px solid var(--ntk-preto) !important;
 }
-.ntk-table tbody tr:nth-child(even) { background: rgba(255,255,255,.015); }
-.ntk-table tbody tr:hover { background: var(--ntk-accent-soft); }
+.ntk-table tbody tr { border-bottom: 1px solid var(--ntk-borda); }
+.ntk-table tbody tr:hover { background: #f7f9fd; }
 
-::selection { background: var(--ntk-laranja); color: var(--ntk-accent-ink); }
+::selection { background: var(--ntk-laranja); color: #fff; }
+
+/* ============ Hero azul (como o do Leilão) ============ */
+.ntk-hero {
+  position: relative; overflow: hidden; border-radius: 16px; padding: 26px 28px 28px;
+  background-color: #0a3d91;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 28px 28px; color: #fff;
+}
+.ntk-hero::after {
+  content: ""; position: absolute; right: -40px; top: -60px; width: 150px; height: 150px;
+  border-radius: 50%; border: 22px solid var(--ntk-laranja); opacity: .95;
+}
+.ntk-hero-pill {
+  display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; font-size: 12px;
+  font-weight: 700; padding: 6px 12px; border-radius: 999px; margin-bottom: 14px;
+}
+.ntk-hero-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ntk-laranja); }
+.ntk-hero h2 { font-size: 34px; line-height: 1.05; color: #fff; margin: 0 0 8px; max-width: 80%; }
+.ntk-hero p { font-size: 14px; color: rgba(255,255,255,.85); max-width: 85%; }

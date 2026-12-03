@@ -1,16 +1,9 @@
 export function MarcaNTK({ subtitulo }: { subtitulo?: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="ntk-brandbar">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-nautika.png" alt="Grupo Nautika" style={{ height: 40, width: "auto" }} />
-      {subtitulo && (
-        <div
-          className="font-mono text-xs uppercase tracking-wide leading-tight"
-          style={{ color: "var(--ntk-laranja-forte)" }}
-        >
-          {subtitulo}
-        </div>
-      )}
+      <img src="/logo-nautika-branca.png" alt="Grupo Nautika" />
+      {subtitulo && <div className="ntk-brandbar-sub">{subtitulo}</div>}
     </div>
   );
 }

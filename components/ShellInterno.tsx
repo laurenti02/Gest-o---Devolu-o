@@ -64,7 +64,7 @@ export function ShellInterno({
         <div className="ntk-side-brand">
           <div className="ntk-side-logo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-nautika.png" alt="Grupo Nautika" />
+            <img src="/logo-nautika-branca.png" alt="Grupo Nautika" />
           </div>
           <div className="ntk-side-mark">Devoluções</div>
           <div className="ntk-side-title">Controle de Solicitações</div>
