@@ -1,4 +1,10 @@
-# Sistema Grupo Nautika — Devolução, Refaturamento e Planner
+# Gestão de Devoluções, Refaturamento e Planner
+
+> Sistema único para solicitar, aprovar e acompanhar devoluções por setor, com SLA, leitura de NF e planner comercial.
+
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Drizzle](https://img.shields.io/badge/Drizzle_ORM-C5F74F?logo=drizzle&logoColor=black) ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) ![Power BI](https://img.shields.io/badge/Power_BI-F2C811?logo=powerbi&logoColor=black)
+
+**Acesse:** https://gest-o-devolu-o.vercel.app
 
 App único (Next.js) reunindo três áreas que antes eram separadas:
 
@@ -60,3 +66,11 @@ Depois acesse `http://localhost:3000`.
 - Sessão por cookie httpOnly (JWT via `jose`).
 - A senha padrão dos usuários da Devolução/Refaturamento (`nautika@2026`) deve ser trocada
   por cada um após o primeiro acesso.
+
+---
+
+## Autoria
+
+Desenvolvido por **Daiane Caroline Laurenti**, estudante de Análise e Desenvolvimento de Sistemas.
+
+[GitHub](https://github.com/laurenti02) · dlaurenti764@gmail.com
