@@ -2,7 +2,7 @@
 // Reaproveita perfis que já existem no app de Devolução sempre que faz sentido
 // (mesmo time cuidando da mesma função nos dois fluxos):
 //   - ADM (perfil "admin") aprova, igual na Devolução
-//   - Fiscal reaproveita o perfil "entrada_nfd" (fiscal@, kaio.morais@, silvia.baroni@)
+//   - Fiscal reaproveita o perfil "entrada_nfd" (fiscal@, kaio.morais@)
 //   - Financeiro reaproveita o perfil "financeiro" (kaline@, financeirocreditoecobranca@)
 //   - Logística é o único perfil novo ("logistica")
 

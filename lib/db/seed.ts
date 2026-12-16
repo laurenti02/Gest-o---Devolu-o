@@ -20,9 +20,9 @@ const usuarios: Usuario[] = [
   { nome: "Administrador Devoluções", email: "devolucao@gruponautika.com.br", perfil: "admin" },
   { nome: "Gabriela", email: "gabriela@gruponautika.com.br", perfil: "diretoria" },
   { nome: "Tiago", email: "tiago@gruponautika.com.br", perfil: "gerente" },
+  { nome: "Marcelo Silva", email: "marcelo.silva@omniteca.io", perfil: "gerente" },
   { nome: "Devolução Fiscal", email: "devolucaofiscal@gruponautika.com.br", perfil: "validacao_nfd" },
   { nome: "Kaio Morais", email: "kaio.morais@gruponautika.com.br", perfil: "validacao_nfd" },
-  { nome: "Silvia Baroni", email: "silvia.baroni@omniteca.io", perfil: "validacao_nfd" },
   { nome: "Leidiane Morais", email: "leidiane.morais@gruponautika.com.br", perfil: "admin" },
   { nome: "Victoria Sturaro", email: "victoria.sturaro@gruponautika.com.br", perfil: "admin" },
   { nome: "Matheus Calixto", email: "matheus.calixto@gruponautika.com.br", perfil: "coleta" },
@@ -37,6 +37,9 @@ const usuarios: Usuario[] = [
   // Financeiro reaproveita "financeiro" (já existe); só Logística é conta nova.
   { nome: "Logística", email: "logistica@gruponautika.com.br", perfil: "logistica" },
 ];
+
+// Pessoas que saíram do processo: o acesso é desativado (não apagamos, para manter o histórico).
+const removidos = ["silvia.baroni@omniteca.io"];
 
 async function main() {
   const initSql = fs.readFileSync(path.join(process.cwd(), "lib", "db", "init-pg.sql"), "utf-8");
@@ -56,6 +59,10 @@ async function main() {
       VALUES (${u.nome}, ${u.email}, ${hash}, ${u.perfil})
       ON CONFLICT (email) DO NOTHING
     `;
+  }
+
+  for (const email of removidos) {
+    await sql`UPDATE usuarios SET ativo = false WHERE email = ${email}`;
   }
 
   console.log(`Banco inicializado em: ${dbUrl.replace(/:[^:@]*@/, ":****@")}`);
