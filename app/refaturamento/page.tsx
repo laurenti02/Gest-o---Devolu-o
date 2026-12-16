@@ -116,7 +116,7 @@ export default function PaginaRefaturamento() {
 
           <form onSubmit={enviar} className="flex flex-col gap-4">
             <Campo label="Solicitante" valor={campos.solicitante} onChange={(v) => atualizar("solicitante", v)} />
-            <Campo label="Setor / Regional" valor={campos.setorSolicitante} onChange={(v) => atualizar("setorSolicitante", v)} placeholder="Ex.: Comercial Regional Sul" />
+            <Campo label="Regional Responsável" valor={campos.setorSolicitante} onChange={(v) => atualizar("setorSolicitante", v)} placeholder="Ex.: Regional Sul" />
             <Campo label="Cliente (nota original)" valor={campos.clienteOriginal} onChange={(v) => atualizar("clienteOriginal", v)} />
             <Campo label="CNPJ (nota original)" valor={campos.cnpjOriginal} onChange={(v) => atualizar("cnpjOriginal", v)} placeholder="00.000.000/0000-00" />
             <Campo label="Nota fiscal original" valor={campos.notaFiscalOriginal} onChange={(v) => atualizar("notaFiscalOriginal", v)} />
