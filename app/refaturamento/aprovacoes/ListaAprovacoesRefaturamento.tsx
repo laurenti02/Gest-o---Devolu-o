@@ -16,7 +16,13 @@ type Solicitacao = {
   criadoEm: string;
 };
 
-export function ListaAprovacoesRefaturamento({ solicitacoesIniciais }: { solicitacoesIniciais: Solicitacao[] }) {
+export function ListaAprovacoesRefaturamento({
+  solicitacoesIniciais,
+  somenteLeitura = false,
+}: {
+  solicitacoesIniciais: Solicitacao[];
+  somenteLeitura?: boolean;
+}) {
   const [lista, setLista] = useState(solicitacoesIniciais);
   const [processando, setProcessando] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<Record<number, string>>({});
@@ -73,7 +79,7 @@ export function ListaAprovacoesRefaturamento({ solicitacoesIniciais }: { solicit
           {mensagem[s.id] && (
             <p className="text-xs mb-2" style={{ color: "var(--ntk-vermelho)" }}>{mensagem[s.id]}</p>
           )}
-          <div className="flex gap-2">
+          {!somenteLeitura && <div className="flex gap-2">
             <button
               disabled={processando === s.id}
               onClick={() => decidir(s.id, "aprovado")}
@@ -89,7 +95,7 @@ export function ListaAprovacoesRefaturamento({ solicitacoesIniciais }: { solicit
             >
               Reprovar
             </button>
-          </div>
+          </div>}
         </div>
       ))}
     </div>

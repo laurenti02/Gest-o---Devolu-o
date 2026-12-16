@@ -1,5 +1,7 @@
 export const PERFIS_ADM = ["admin"];
-export const PERFIS_APROVACAO = ["admin", "diretoria", "gerente"];
+// coordenador_fiscal = gerente que também acompanha (só lê) o Refaturamento
+export const PERFIS_APROVACAO = ["admin", "diretoria", "gerente", "coordenador_fiscal"];
+export const PERFIS_REFATURAMENTO_LEITURA = ["coordenador_fiscal"];
 export const PERFIS_SETOR = [
   "validacao_nfd",
   "coleta",

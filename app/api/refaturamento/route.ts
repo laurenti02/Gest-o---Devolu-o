@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { gerarProtocoloRefaturamento, PERFIL_ETAPA } from "@/lib/refaturamento-fluxo";
-import { getSessao, PERFIS_ADM } from "@/lib/auth";
+import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 
 // POST: criação pública (sem login), igual ao formulário de devolução
 export async function POST(req: NextRequest) {
@@ -65,7 +65,7 @@ export async function GET() {
   const sessao = await getSessao();
   if (!sessao) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
 
-  const isAdmin = PERFIS_ADM.includes(sessao.perfil);
+  const isAdmin = PERFIS_ADM.includes(sessao.perfil) || PERFIS_REFATURAMENTO_LEITURA.includes(sessao.perfil);
   const minhaEtapa = PERFIL_ETAPA[sessao.perfil];
 
   if (!isAdmin && !minhaEtapa) {

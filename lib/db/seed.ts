@@ -20,7 +20,7 @@ const usuarios: Usuario[] = [
   { nome: "Administrador Devoluções", email: "devolucao@gruponautika.com.br", perfil: "admin" },
   { nome: "Gabriela", email: "gabriela@gruponautika.com.br", perfil: "diretoria" },
   { nome: "Tiago", email: "tiago@gruponautika.com.br", perfil: "gerente" },
-  { nome: "Marcelo Silva", email: "marcelo.silva@omniteca.io", perfil: "gerente" },
+  { nome: "Marcelo Silva", email: "marcelo.silva@omniteca.io", perfil: "coordenador_fiscal" },
   { nome: "Devolução Fiscal", email: "devolucaofiscal@gruponautika.com.br", perfil: "validacao_nfd" },
   { nome: "Kaio Morais", email: "kaio.morais@gruponautika.com.br", perfil: "validacao_nfd" },
   { nome: "Leidiane Morais", email: "leidiane.morais@gruponautika.com.br", perfil: "admin" },
@@ -57,7 +57,7 @@ async function main() {
     await sql`
       INSERT INTO usuarios (nome, email, senha_hash, perfil)
       VALUES (${u.nome}, ${u.email}, ${hash}, ${u.perfil})
-      ON CONFLICT (email) DO NOTHING
+      ON CONFLICT (email) DO UPDATE SET nome = EXCLUDED.nome, perfil = EXCLUDED.perfil, ativo = true
     `;
   }
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessao, PERFIS_ADM } from "@/lib/auth";
+import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { ShellInterno } from "@/components/ShellInterno";
@@ -8,7 +8,8 @@ import { ListaAprovacoesRefaturamento } from "./ListaAprovacoesRefaturamento";
 export default async function PaginaAprovacoesRefaturamento() {
   const sessao = await getSessao();
   if (!sessao) redirect("/login?redirect=/refaturamento/aprovacoes");
-  if (!PERFIS_ADM.includes(sessao.perfil)) redirect("/admin");
+  const somenteLeitura = PERFIS_REFATURAMENTO_LEITURA.includes(sessao.perfil);
+  if (!PERFIS_ADM.includes(sessao.perfil) && !somenteLeitura) redirect("/admin");
 
   const pendentes = await db
     .select()
@@ -23,7 +24,7 @@ export default async function PaginaAprovacoesRefaturamento() {
         <p className="text-sm text-neutral-600 mb-6">
           Ao aprovar, a solicitação segue automaticamente para a Logística.
         </p>
-        <ListaAprovacoesRefaturamento solicitacoesIniciais={pendentes} />
+        <ListaAprovacoesRefaturamento solicitacoesIniciais={pendentes} somenteLeitura={somenteLeitura} />
       </div>
       </ShellInterno>
     </>

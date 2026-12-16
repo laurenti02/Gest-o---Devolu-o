@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessao, PERFIS_ADM } from "@/lib/auth";
+import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { eq, and } from "drizzle-orm";
 import { PERFIL_ETAPA, ETAPA_LABEL } from "@/lib/refaturamento-fluxo";
@@ -11,10 +11,12 @@ export default async function PainelRefaturamento() {
   if (!sessao) redirect("/login?redirect=/refaturamento/painel");
 
   const isAdmin = PERFIS_ADM.includes(sessao.perfil);
+  const soLeitura = PERFIS_REFATURAMENTO_LEITURA.includes(sessao.perfil);
+  const verTudo = isAdmin || soLeitura;
   const minhaEtapa = PERFIL_ETAPA[sessao.perfil];
-  if (!isAdmin && !minhaEtapa) redirect("/admin");
+  if (!verTudo && !minhaEtapa) redirect("/admin");
 
-  const listaBruta = isAdmin
+  const listaBruta = verTudo
     ? await db.select().from(schema.refaturamentos).where(eq(schema.refaturamentos.status, "aprovado"))
     : await db
         .select()
@@ -27,11 +29,11 @@ export default async function PainelRefaturamento() {
       <ShellInterno
         nome={sessao.nome}
         perfil={sessao.perfil}
-        subtitulo={`Refaturamento · ${isAdmin ? "Todas as etapas" : ETAPA_LABEL[minhaEtapa]}`}
+        subtitulo={`Refaturamento · ${verTudo ? "Todas as etapas" : ETAPA_LABEL[minhaEtapa]}`}
       >
       <div className="ntk-view">
         <h1 className="font-display text-2xl font-bold mb-1">
-          {isAdmin ? "Refaturamento — todas as etapas" : `Refaturamento — ${ETAPA_LABEL[minhaEtapa]}`}
+          {verTudo ? "Refaturamento — todas as etapas" : `Refaturamento — ${ETAPA_LABEL[minhaEtapa]}`}
         </h1>
         <p className="text-sm text-neutral-600 mb-6">
           Solicitações aprovadas, agrupadas pela etapa atual do fluxo.

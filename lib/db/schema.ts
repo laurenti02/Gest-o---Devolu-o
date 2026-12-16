@@ -8,7 +8,7 @@ export const usuarios = pgTable("usuarios", {
   email: text("email").notNull().unique(),
   senhaHash: text("senha_hash").notNull(),
   perfil: text("perfil").notNull(),
-  // perfil: admin | diretoria | gerente | validacao_nfd | coleta | recebimento | entrada_nfd | financeiro | logistica
+  // perfil: admin | diretoria | gerente | coordenador_fiscal | validacao_nfd | coleta | recebimento | entrada_nfd | financeiro | logistica
   ativo: boolean("ativo").notNull().default(true),
   criadoEm: timestamp("criado_em", { mode: "string" }).notNull().default(sql`now()`),
 });

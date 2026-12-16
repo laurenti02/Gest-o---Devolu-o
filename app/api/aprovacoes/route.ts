@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
     (d) => d.decisao === "aprovado" && perfilPorEmail.get(d.aprovadorEmail) === "diretoria"
   );
   const aprovouGerente = decisoes.some(
-    (d) => d.decisao === "aprovado" && perfilPorEmail.get(d.aprovadorEmail) === "gerente"
+    (d) => d.decisao === "aprovado" && ["gerente", "coordenador_fiscal"].includes(perfilPorEmail.get(d.aprovadorEmail) ?? "")
   );
 
   if (aprovouDiretoria && aprovouGerente) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR } from "@/lib/perfis";
+import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/perfis";
 import { PERFIS_REFATURAMENTO } from "@/lib/refaturamento-fluxo";
 
 export function NavInterna({ perfil }: { perfil: string }) {
@@ -19,10 +19,10 @@ export function NavInterna({ perfil }: { perfil: string }) {
   if (PERFIS_SETOR.includes(perfil) || PERFIS_ADM.includes(perfil)) {
     links.push({ href: "/setor", label: "Painel do setor" });
   }
-  if (PERFIS_ADM.includes(perfil)) {
+  if (PERFIS_ADM.includes(perfil) || PERFIS_REFATURAMENTO_LEITURA.includes(perfil)) {
     links.push({ href: "/refaturamento/aprovacoes", label: "Refaturamento · Aprovações" });
   }
-  if (PERFIS_REFATURAMENTO.includes(perfil)) {
+  if (PERFIS_REFATURAMENTO.includes(perfil) || PERFIS_REFATURAMENTO_LEITURA.includes(perfil)) {
     links.push({ href: "/refaturamento/painel", label: "Refaturamento · Painel" });
   }
 
