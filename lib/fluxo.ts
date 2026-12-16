@@ -8,6 +8,11 @@ export const ETAPAS_FLUXO = [
   { setor: "financeiro", ordem: 5, label: "Financeiro", prazoHorasUteis: 24 },
 ] as const;
 
+// O perfil "coleta" cuida da etapa "transportes"; nos demais, perfil e etapa têm o mesmo nome.
+export function setorDoPerfil(perfil: string): string {
+  return perfil === "coleta" ? "transportes" : perfil;
+}
+
 export const SETOR_LABEL: Record<string, string> = {
   validacao_nfd: "Validação NFD",
   retorno_adm: "Retorno ADM",

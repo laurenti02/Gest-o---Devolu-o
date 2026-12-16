@@ -26,6 +26,7 @@ export function ListaAprovacoesRefaturamento({
   const [lista, setLista] = useState(solicitacoesIniciais);
   const [processando, setProcessando] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<Record<number, string>>({});
+  const [comentarios, setComentarios] = useState<Record<number, string>>({});
 
   async function decidir(id: number, decisao: "aprovado" | "reprovado") {
     setProcessando(id);
@@ -33,7 +34,7 @@ export function ListaAprovacoesRefaturamento({
       const resp = await fetch("/api/refaturamento/decisao", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, decisao }),
+        body: JSON.stringify({ id, decisao, comentario: comentarios[id] || "" }),
       });
       const json = await resp.json();
       if (!resp.ok) {
@@ -75,6 +76,18 @@ export function ListaAprovacoesRefaturamento({
           <p className="text-sm text-neutral-700 border-t pt-2 mb-3" style={{ borderColor: "var(--ntk-borda)" }}>
             {s.motivo}
           </p>
+
+          {!somenteLeitura && (
+            <>
+              <label className="block text-xs font-semibold mb-1">Comentário da aprovação (opcional)</label>
+              <textarea
+                className="ntk-input text-sm mb-3"
+                placeholder="Motivo da decisão ou orientação para a Logística"
+                value={comentarios[s.id] || ""}
+                onChange={(e) => setComentarios((c) => ({ ...c, [s.id]: e.target.value }))}
+              />
+            </>
+          )}
 
           {mensagem[s.id] && (
             <p className="text-xs mb-2" style={{ color: "var(--ntk-vermelho)" }}>{mensagem[s.id]}</p>

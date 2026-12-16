@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
 
-  const { id, decisao } = await req.json();
+  const { id, decisao, comentario } = await req.json();
   if (!["aprovado", "reprovado"].includes(decisao)) {
     return NextResponse.json({ erro: "Decisão inválida." }, { status: 400 });
   }
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     refaturamentoId: r.id,
     usuario: sessao.nome,
     acao: `Solicitação ${decisao} pelo ADM`,
-    comentario: null,
+    comentario: String(comentario ?? "").trim() || null,
   });
 
   return NextResponse.json({ ok: true, statusFinal: decisao });

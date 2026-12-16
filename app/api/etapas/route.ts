@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { getSessao, PERFIS_SETOR, PERFIS_ADM } from "@/lib/auth";
-import { ETAPAS_FLUXO, calcularPrazoLimite } from "@/lib/fluxo";
+import { ETAPAS_FLUXO, SETOR_LABEL, calcularPrazoLimite, setorDoPerfil } from "@/lib/fluxo";
 
 // GET: lista etapas do setor do usuário logado (ou todas, se admin)
 export async function GET(req: NextRequest) {
@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const setorParam = searchParams.get("setor");
 
-  let setor = sessao.perfil;
+  let setor = setorDoPerfil(sessao.perfil);
   if (PERFIS_ADM.includes(sessao.perfil) && setorParam) {
     setor = setorParam;
   } else if (!PERFIS_SETOR.includes(sessao.perfil) && !PERFIS_ADM.includes(sessao.perfil)) {
@@ -48,9 +48,13 @@ export async function POST(req: NextRequest) {
   const sessao = await getSessao();
   if (!sessao) return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
 
-  const { etapaId, status, comentario } = await req.json();
-  if (!["em_andamento", "concluido", "bloqueado"].includes(status)) {
+  const { etapaId, status, comentario, acao } = await req.json();
+  const soComentar = acao === "comentar";
+  if (!soComentar && !["em_andamento", "concluido", "bloqueado"].includes(status)) {
     return NextResponse.json({ erro: "Status inválido." }, { status: 400 });
+  }
+  if (soComentar && !String(comentario ?? "").trim()) {
+    return NextResponse.json({ erro: "Escreva o comentário." }, { status: 400 });
   }
 
   const etapa = (
@@ -58,8 +62,21 @@ export async function POST(req: NextRequest) {
   )[0];
   if (!etapa) return NextResponse.json({ erro: "Etapa não encontrada." }, { status: 404 });
 
-  if (!PERFIS_ADM.includes(sessao.perfil) && sessao.perfil !== etapa.setor) {
+  if (!PERFIS_ADM.includes(sessao.perfil) && setorDoPerfil(sessao.perfil) !== etapa.setor) {
     return NextResponse.json({ erro: "Você não tem acesso a esta etapa." }, { status: 403 });
+  }
+
+  // Só registrar um comentário, sem mudar a etapa
+  if (soComentar) {
+    const texto = String(comentario).trim();
+    await db.update(schema.etapas).set({ comentario: texto }).where(eq(schema.etapas.id, etapa.id));
+    await db.insert(schema.historico).values({
+      solicitacaoId: etapa.solicitacaoId,
+      usuario: sessao.nome,
+      acao: `Comentário — ${SETOR_LABEL[etapa.setor] ?? etapa.setor}`,
+      comentario: texto,
+    });
+    return NextResponse.json({ ok: true });
   }
 
   await db.update(schema.etapas)

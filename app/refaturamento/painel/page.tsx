@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
+import { inArray } from "drizzle-orm";
 import { PERFIL_ETAPA, ETAPA_LABEL, STATUS_LABEL } from "@/lib/refaturamento-fluxo";
 import { ShellInterno } from "@/components/ShellInterno";
 import { StatusPill } from "@/components/StatusPill";
@@ -27,6 +28,22 @@ export default async function PainelRefaturamento() {
   const visiveis = verTudo
     ? todas
     : todas.filter((r) => r.status === "aprovado" && r.etapaAtual === minhaEtapa);
+
+  // Comentários de cada solicitação (aprovação, Logística, Fiscal, Financeiro)
+  const ids = visiveis.map((r) => r.id);
+  const linhas = ids.length
+    ? await db.select().from(schema.refaturamentoHistorico).where(inArray(schema.refaturamentoHistorico.refaturamentoId, ids))
+    : [];
+  const comentarios: Record<number, { usuario: string; acao: string; comentario: string; criadoEm: string }[]> = {};
+  for (const h of linhas.sort((a, b) => a.id - b.id)) {
+    if (!h.comentario || h.refaturamentoId == null) continue;
+    (comentarios[h.refaturamentoId] ||= []).push({
+      usuario: h.usuario,
+      acao: h.acao,
+      comentario: h.comentario,
+      criadoEm: String(h.criadoEm),
+    });
+  }
 
   const aguardando = visiveis.filter((r) => r.status === "aguardando_aprovacao");
   const emAndamento = visiveis.filter((r) => statusExibido(r.status, r.etapaAtual) === "em_andamento");
@@ -76,6 +93,7 @@ export default async function PainelRefaturamento() {
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Status</th>
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Etapa atual</th>
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Valor</th>
+                  <th className="p-3 font-mono text-xs uppercase text-neutral-500">Comentários</th>
                 </tr>
               </thead>
               <tbody>
@@ -90,12 +108,31 @@ export default async function PainelRefaturamento() {
                       </td>
                       <td className="p-3">{r.status === "aprovado" ? ETAPA_LABEL[r.etapaAtual ?? "concluido"] ?? r.etapaAtual : "—"}</td>
                       <td className="p-3">{r.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>
+                      <td className="p-3 text-xs align-top">
+                        {(comentarios[r.id] || []).length === 0 ? (
+                          <span className="text-neutral-400">—</span>
+                        ) : (
+                          <details>
+                            <summary className="cursor-pointer font-semibold">{(comentarios[r.id] || []).length} comentário(s)</summary>
+                            <ul className="mt-1 flex flex-col gap-1.5">
+                              {(comentarios[r.id] || []).map((c, i) => (
+                                <li key={i}>
+                                  <span className="font-semibold">{c.usuario}</span>
+                                  <span className="text-neutral-500"> · {c.acao.replace(/^Comentário — /, "")}</span>
+                                  <br />
+                                  {c.comentario}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
                 {visiveis.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="p-6 text-center text-neutral-500">
+                    <td colSpan={6} className="p-6 text-center text-neutral-500">
                       Nenhuma solicitação registrada ainda.
                     </td>
                   </tr>
@@ -108,7 +145,7 @@ export default async function PainelRefaturamento() {
             <>
               <h2 className="font-display text-lg font-bold mb-1">Para você agir</h2>
               <p className="text-sm text-neutral-600 mb-4">Solicitações aprovadas que estão na sua etapa.</p>
-              <PainelRefaturamentoCliente listaInicial={fila} perfil={sessao.perfil} isAdmin={isAdmin} />
+              <PainelRefaturamentoCliente listaInicial={fila} perfil={sessao.perfil} isAdmin={isAdmin} comentariosIniciais={comentarios} />
             </>
           )}
         </div>

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getSessao, PERFIS_SETOR, PERFIS_ADM } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { eq } from "drizzle-orm";
-import { SETOR_LABEL, estaAtrasado } from "@/lib/fluxo";
+import { eq, inArray } from "drizzle-orm";
+import { SETOR_LABEL, estaAtrasado, setorDoPerfil } from "@/lib/fluxo";
 import { ShellInterno } from "@/components/ShellInterno";
 import { PainelSetorCliente } from "./PainelSetorCliente";
 
@@ -11,7 +11,7 @@ export default async function PainelSetor() {
   if (!sessao) redirect("/login?redirect=/setor");
   if (!PERFIS_SETOR.includes(sessao.perfil) && !PERFIS_ADM.includes(sessao.perfil)) redirect("/admin");
 
-  const setor = PERFIS_ADM.includes(sessao.perfil) ? null : sessao.perfil;
+  const setor = PERFIS_ADM.includes(sessao.perfil) ? null : setorDoPerfil(sessao.perfil);
 
   const etapasSetor = setor
     ? await db.select().from(schema.etapas).where(eq(schema.etapas.setor, setor))
@@ -26,6 +26,22 @@ export default async function PainelSetor() {
     })
   );
 
+  // Comentários de todas as etapas de cada solicitação (para o setor ler o que os anteriores escreveram)
+  const ids = Array.from(new Set(etapasSetor.map((e) => e.solicitacaoId)));
+  const linhas = ids.length
+    ? await db.select().from(schema.historico).where(inArray(schema.historico.solicitacaoId, ids))
+    : [];
+  const comentarios: Record<number, { usuario: string; acao: string; comentario: string; criadoEm: string }[]> = {};
+  for (const h of linhas.sort((a, b) => a.id - b.id)) {
+    if (!h.comentario || h.solicitacaoId == null) continue;
+    (comentarios[h.solicitacaoId] ||= []).push({
+      usuario: h.usuario,
+      acao: h.acao,
+      comentario: h.comentario,
+      criadoEm: String(h.criadoEm),
+    });
+  }
+
   return (
     <>
       <ShellInterno nome={sessao.nome} perfil={sessao.perfil} subtitulo={setor ? SETOR_LABEL[setor] : "Todos os setores"} >
@@ -36,7 +52,7 @@ export default async function PainelSetor() {
         <p className="text-sm text-neutral-600 mb-6">
           Pendências, prazos e liberação da próxima etapa do fluxo de devolução.
         </p>
-        <PainelSetorCliente etapasIniciais={comSolicitacao} />
+        <PainelSetorCliente etapasIniciais={comSolicitacao} comentariosIniciais={comentarios} />
       </div>
       </ShellInterno>
     </>

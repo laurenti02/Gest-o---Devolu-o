@@ -11,8 +11,11 @@ type Etapa = {
   comentario: string | null;
   prazoLimite: string | null;
   atrasado: boolean;
+  solicitacaoId: number;
   solicitacao: { protocolo: string; empresa: string; valor: number } | undefined;
 };
+
+type Comentario = { usuario: string; acao: string; comentario: string; criadoEm: string };
 
 const COLUNAS = [
   { status: "pendente", label: "Pendente" },
@@ -20,10 +23,42 @@ const COLUNAS = [
   { status: "concluido", label: "Concluído" },
 ];
 
-export function PainelSetorCliente({ etapasIniciais }: { etapasIniciais: Etapa[] }) {
+export function PainelSetorCliente({
+  etapasIniciais,
+  comentariosIniciais,
+}: {
+  etapasIniciais: Etapa[];
+  comentariosIniciais: Record<number, Comentario[]>;
+}) {
+  const [historico, setHistorico] = useState(comentariosIniciais);
   const [etapas, setEtapas] = useState(etapasIniciais);
   const [comentarios, setComentarios] = useState<Record<number, string>>({});
   const [processando, setProcessando] = useState<number | null>(null);
+
+  async function salvarComentario(e: Etapa) {
+    const texto = (comentarios[e.id] || "").trim();
+    if (!texto) return;
+    setProcessando(e.id);
+    try {
+      const resp = await fetch("/api/etapas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ etapaId: e.id, acao: "comentar", comentario: texto }),
+      });
+      if (resp.ok) {
+        setHistorico((h) => ({
+          ...h,
+          [e.solicitacaoId]: [
+            ...(h[e.solicitacaoId] || []),
+            { usuario: "Você", acao: `Comentário — ${SETOR_LABEL[e.setor] ?? e.setor}`, comentario: texto, criadoEm: new Date().toISOString() },
+          ],
+        }));
+        setComentarios((c) => ({ ...c, [e.id]: "" }));
+      }
+    } finally {
+      setProcessando(null);
+    }
+  }
 
   async function atualizar(etapaId: number, status: string) {
     setProcessando(etapaId);
@@ -34,6 +69,18 @@ export function PainelSetorCliente({ etapasIniciais }: { etapasIniciais: Etapa[]
         body: JSON.stringify({ etapaId, status, comentario: comentarios[etapaId] || "" }),
       });
       if (resp.ok) {
+        const texto = (comentarios[etapaId] || "").trim();
+        const alvo = etapas.find((x) => x.id === etapaId);
+        if (texto && alvo) {
+          setHistorico((h) => ({
+            ...h,
+            [alvo.solicitacaoId]: [
+              ...(h[alvo.solicitacaoId] || []),
+              { usuario: "Você", acao: `Etapa ${alvo.setor}: ${status}`, comentario: texto, criadoEm: new Date().toISOString() },
+            ],
+          }));
+          setComentarios((c) => ({ ...c, [etapaId]: "" }));
+        }
         setEtapas((lista) => lista.map((e) => (e.id === etapaId ? { ...e, status } : e)));
       }
     } finally {
@@ -68,15 +115,39 @@ export function PainelSetorCliente({ etapasIniciais }: { etapasIniciais: Etapa[]
                   <p className="text-sm font-medium">{e.solicitacao?.empresa}</p>
                   <p className="text-xs text-neutral-500 mb-2">{SETOR_LABEL[e.setor] ?? e.setor}</p>
 
+                  {(historico[e.solicitacaoId] || []).length > 0 && (
+                    <div className="mb-2 rounded border p-2 text-xs" style={{ borderColor: "var(--ntk-borda)", background: "#f8fafc" }}>
+                      <p className="font-mono uppercase text-neutral-500 mb-1">Comentários do processo</p>
+                      <ul className="flex flex-col gap-1.5">
+                        {(historico[e.solicitacaoId] || []).map((c, i) => (
+                          <li key={i}>
+                            <span className="font-semibold">{c.usuario}</span>
+                            <span className="text-neutral-500"> · {c.acao.replace(/^Comentário — /, "")} · {new Date(c.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
+                            <br />
+                            {c.comentario}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {coluna.status !== "concluido" && (
                     <>
+                      <label className="block text-xs font-semibold mb-1">Comentário desta etapa</label>
                       <textarea
                         className="ntk-input text-xs mb-2"
-                        placeholder="Comentário"
+                        placeholder="Escreva aqui o que foi feito ou combinado"
                         value={comentarios[e.id] || ""}
                         onChange={(ev) => setComentarios((c) => ({ ...c, [e.id]: ev.target.value }))}
                       />
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 flex-wrap">
+                        <button
+                          disabled={processando === e.id || !(comentarios[e.id] || "").trim()}
+                          onClick={() => salvarComentario(e)}
+                          className="ntk-btn-outline px-3 py-1.5 text-xs"
+                        >
+                          Salvar comentário
+                        </button>
                         {coluna.status === "pendente" && (
                           <button
                             disabled={processando === e.id}

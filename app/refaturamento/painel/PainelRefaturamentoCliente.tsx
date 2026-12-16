@@ -14,6 +14,8 @@ type Item = {
   criadoEm: string;
 };
 
+type Comentario = { usuario: string; acao: string; comentario: string; criadoEm: string };
+
 const ETAPA_POR_PERFIL: Record<string, string> = {
   logistica: "logistica",
   entrada_nfd: "fiscal",
@@ -24,11 +26,38 @@ export function PainelRefaturamentoCliente({
   listaInicial,
   perfil,
   isAdmin,
+  comentariosIniciais,
 }: {
   listaInicial: Item[];
   perfil: string;
   isAdmin: boolean;
+  comentariosIniciais: Record<number, Comentario[]>;
 }) {
+  const [historico, setHistorico] = useState(comentariosIniciais);
+  const [novos, setNovos] = useState<Record<number, string>>({});
+  const [salvando, setSalvando] = useState<number | null>(null);
+
+  async function salvarComentario(item: Item) {
+    const texto = (novos[item.id] || "").trim();
+    if (!texto) return;
+    setSalvando(item.id);
+    try {
+      const resp = await fetch("/api/refaturamento/comentario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, comentario: texto }),
+      });
+      if (resp.ok) {
+        setHistorico((h) => ({
+          ...h,
+          [item.id]: [...(h[item.id] || []), { usuario: "Você", acao: `Comentário — ${item.etapaAtual}`, comentario: texto, criadoEm: new Date().toISOString() }],
+        }));
+        setNovos((n) => ({ ...n, [item.id]: "" }));
+      }
+    } finally {
+      setSalvando(null);
+    }
+  }
   const [lista, setLista] = useState(listaInicial);
   const [abertoId, setAbertoId] = useState<number | null>(null);
 
@@ -65,6 +94,43 @@ export function PainelRefaturamentoCliente({
             <dt className="text-neutral-500">Valor</dt>
             <dd className="text-right">{item.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd>
           </dl>
+
+          {(historico[item.id] || []).length > 0 && (
+            <div className="mb-3 rounded border p-2 text-xs" style={{ borderColor: "var(--ntk-borda)", background: "#f8fafc" }}>
+              <p className="font-mono uppercase text-neutral-500 mb-1">Comentários do processo</p>
+              <ul className="flex flex-col gap-1.5">
+                {(historico[item.id] || []).map((c, i) => (
+                  <li key={i}>
+                    <span className="font-semibold">{c.usuario}</span>
+                    <span className="text-neutral-500"> · {c.acao.replace(/^Comentário — /, "")}</span>
+                    <br />
+                    {c.comentario}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {podeAgir(item) && abertoId !== item.id && (
+            <div className="mb-3 flex flex-col gap-2">
+              <label className="text-xs font-semibold">Comentário desta etapa</label>
+              <textarea
+                className="ntk-input text-sm"
+                placeholder="Escreva aqui o que foi feito ou combinado"
+                value={novos[item.id] || ""}
+                onChange={(e) => setNovos((n) => ({ ...n, [item.id]: e.target.value }))}
+              />
+              <div>
+                <button
+                  disabled={salvando === item.id || !(novos[item.id] || "").trim()}
+                  onClick={() => salvarComentario(item)}
+                  className="ntk-btn-outline px-3 py-1.5 text-xs"
+                >
+                  Salvar comentário
+                </button>
+              </div>
+            </div>
+          )}
 
           {podeAgir(item) && (
             abertoId === item.id ? (
