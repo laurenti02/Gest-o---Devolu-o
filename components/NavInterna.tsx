@@ -13,8 +13,8 @@ export function NavInterna({ perfil }: { perfil: string }) {
     links.push({ href: "/admin", label: "Painel ADM" });
   }
   if (PERFIS_APROVACAO.includes(perfil)) {
-    links.push({ href: "/aprovacoes", label: "Aprovações" });
-    links.push({ href: "/relatorio", label: "Relatório" });
+    links.push({ href: "/aprovacoes", label: "Devolução · Aprovações" });
+    links.push({ href: "/relatorio", label: "Devolução · Relatório" });
   }
   if (PERFIS_SETOR.includes(perfil) || PERFIS_ADM.includes(perfil)) {
     links.push({ href: "/setor", label: "Painel do setor" });

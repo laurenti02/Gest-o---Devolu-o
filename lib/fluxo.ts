@@ -18,7 +18,7 @@ export const SETOR_LABEL: Record<string, string> = {
   admin: "Administrador",
   diretoria: "Diretoria",
   gerente: "Gerente",
-  coordenador_fiscal: "Coordenador Fiscal",
+  coordenador_fiscal: "Gerente",
   coleta: "Coleta",
 };
 
