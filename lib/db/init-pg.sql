@@ -118,6 +118,14 @@ CREATE TABLE IF NOT EXISTS refat_historico (
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS refat_anexos (
+  id SERIAL PRIMARY KEY,
+  refaturamento_id INTEGER NOT NULL REFERENCES refat_solicitacoes(id),
+  arquivo_nome TEXT NOT NULL,
+  arquivo_path TEXT NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS planner_usuarios (
   id SERIAL PRIMARY KEY,
   nome TEXT NOT NULL,

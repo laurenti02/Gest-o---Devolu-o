@@ -6,6 +6,7 @@ import { PERFIL_ETAPA, ETAPA_LABEL, STATUS_LABEL } from "@/lib/refaturamento-flu
 import { ShellInterno } from "@/components/ShellInterno";
 import { StatusPill } from "@/components/StatusPill";
 import Link from "next/link";
+import { anexosDasSolicitacoes } from "@/lib/anexoRefat";
 import { PainelRefaturamentoCliente } from "./PainelRefaturamentoCliente";
 
 // Status que aparece na tabela: depois de aprovado, vira "em andamento" até concluir.
@@ -44,6 +45,8 @@ export default async function PainelRefaturamento() {
       criadoEm: String(h.criadoEm),
     });
   }
+
+  const anexos = await anexosDasSolicitacoes(ids);
 
   const aguardando = visiveis.filter((r) => r.status === "aguardando_aprovacao");
   const emAndamento = visiveis.filter((r) => statusExibido(r.status, r.etapaAtual) === "em_andamento");
@@ -93,6 +96,7 @@ export default async function PainelRefaturamento() {
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Status</th>
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Etapa atual</th>
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Valor</th>
+                  <th className="p-3 font-mono text-xs uppercase text-neutral-500">NF origem</th>
                   <th className="p-3 font-mono text-xs uppercase text-neutral-500">Comentários</th>
                 </tr>
               </thead>
@@ -108,6 +112,13 @@ export default async function PainelRefaturamento() {
                       </td>
                       <td className="p-3">{r.status === "aprovado" ? ETAPA_LABEL[r.etapaAtual ?? "concluido"] ?? r.etapaAtual : "—"}</td>
                       <td className="p-3">{r.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>
+                      <td className="p-3 text-xs align-top">
+                        {anexos[r.id] ? (
+                          <a href={anexos[r.id].url} target="_blank" rel="noreferrer" className="underline font-medium">Ver NF</a>
+                        ) : (
+                          <span className="text-neutral-400">—</span>
+                        )}
+                      </td>
                       <td className="p-3 text-xs align-top">
                         {(comentarios[r.id] || []).length === 0 ? (
                           <span className="text-neutral-400">—</span>
@@ -145,7 +156,7 @@ export default async function PainelRefaturamento() {
             <>
               <h2 className="font-display text-lg font-bold mb-1">Para você agir</h2>
               <p className="text-sm text-neutral-600 mb-4">Solicitações aprovadas que estão na sua etapa.</p>
-              <PainelRefaturamentoCliente listaInicial={fila} perfil={sessao.perfil} isAdmin={isAdmin} comentariosIniciais={comentarios} />
+              <PainelRefaturamentoCliente listaInicial={fila} perfil={sessao.perfil} isAdmin={isAdmin} comentariosIniciais={comentarios} anexos={anexos} />
             </>
           )}
         </div>

@@ -2,12 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { gerarProtocoloRefaturamento, PERFIL_ETAPA } from "@/lib/refaturamento-fluxo";
+import { validarArquivoNf } from "@/lib/anexoNf";
+import { salvarAnexoRefat } from "@/lib/anexoRefat";
 import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 
 // POST: criação pública (sem login), igual ao formulário de devolução
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const form = await req.formData();
+    const body: Record<string, string> = {};
+    for (const [k, v] of form.entries()) if (typeof v === "string") body[k] = v;
+    const arquivo = form.get("arquivo");
     const {
       solicitante, setorSolicitante, clienteOriginal, cnpjOriginal,
       notaFiscalOriginal, valor, mercadoriaSaiu, novoDestinatario, novoCnpj, motivo,
@@ -22,6 +27,11 @@ export async function POST(req: NextRequest) {
     if (!["sim", "nao"].includes(mercadoriaSaiu)) {
       return NextResponse.json({ erro: "Valor inválido para 'mercadoria já saiu'." }, { status: 400 });
     }
+    if (!(arquivo instanceof File) || arquivo.size === 0) {
+      return NextResponse.json({ erro: "Anexe a Nota Fiscal de origem (PDF, XML ou imagem)." }, { status: 400 });
+    }
+    const erroArquivo = validarArquivoNf(arquivo);
+    if (erroArquivo) return NextResponse.json({ erro: erroArquivo }, { status: 400 });
     const valorNumerico = Number(valor);
     if (Number.isNaN(valorNumerico) || valorNumerico <= 0) {
       return NextResponse.json({ erro: "Valor da nota inválido." }, { status: 400 });
@@ -46,10 +56,17 @@ export async function POST(req: NextRequest) {
     const protocolo = gerarProtocoloRefaturamento(id);
     await db.update(schema.refaturamentos).set({ protocolo }).where(eq(schema.refaturamentos.id, id));
 
+    try {
+      await salvarAnexoRefat(id, protocolo, arquivo);
+    } catch (e) {
+      await db.delete(schema.refaturamentos).where(eq(schema.refaturamentos.id, id));
+      throw e;
+    }
+
     await db.insert(schema.refaturamentoHistorico).values({
       refaturamentoId: id,
       usuario: String(solicitante).trim(),
-      acao: "Solicitação de refaturamento cadastrada",
+      acao: "Solicitação de refaturamento cadastrada com NF de origem anexada",
       comentario: null,
     });
 

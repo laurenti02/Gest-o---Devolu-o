@@ -145,6 +145,15 @@ export const refaturamentoHistorico = pgTable("refat_historico", {
   criadoEm: timestamp("criado_em", { mode: "string" }).notNull().default(sql`now()`),
 });
 
+// Anexo da NF de origem do Refaturamento (tabela própria; criada sozinha no primeiro uso)
+export const refatAnexos = pgTable("refat_anexos", {
+  id: serial("id").primaryKey(),
+  refaturamentoId: integer("refaturamento_id").notNull().references(() => refaturamentos.id),
+  arquivoNome: text("arquivo_nome").notNull(),
+  arquivoPath: text("arquivo_path").notNull(),
+  criadoEm: timestamp("criado_em", { mode: "string" }).notNull().default(sql`now()`),
+});
+
 // ============================================================
 // PLANNER — mesmo banco, login totalmente separado (conta própria,
 // sem perfil fixo). Tabelas com prefixo planner_ para nunca colidir

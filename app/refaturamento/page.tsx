@@ -22,6 +22,8 @@ export default function PaginaRefaturamento() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [protocolo, setProtocolo] = useState<string | null>(null);
+  const [arquivoNf, setArquivoNf] = useState<File | null>(null);
+  const [inputKey, setInputKey] = useState(0);
   const [buscaProtocolo, setBuscaProtocolo] = useState("");
 
   function atualizar(campo: keyof typeof CAMPOS_INICIAIS, valor: string) {
@@ -31,13 +33,16 @@ export default function PaginaRefaturamento() {
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro(null);
+    if (!arquivoNf) {
+      setErro("Anexe a Nota Fiscal de origem (PDF, XML ou imagem) no final do formulário.");
+      return;
+    }
     setEnviando(true);
     try {
-      const resp = await fetch("/api/refaturamento", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(campos),
-      });
+      const corpo = new FormData();
+      for (const [k, v] of Object.entries(campos)) corpo.append(k, v);
+      corpo.append("arquivo", arquivoNf);
+      const resp = await fetch("/api/refaturamento", { method: "POST", body: corpo });
       const dados = await resp.json();
       if (!resp.ok) {
         setErro(dados.erro || "Não foi possível registrar a solicitação.");
@@ -45,6 +50,8 @@ export default function PaginaRefaturamento() {
       }
       setProtocolo(dados.protocolo);
       setCampos(CAMPOS_INICIAIS);
+      setArquivoNf(null);
+      setInputKey((k) => k + 1);
     } catch {
       setErro("Falha de conexão. Verifique sua internet e tente novamente.");
     } finally {
@@ -147,6 +154,23 @@ export default function PaginaRefaturamento() {
                 placeholder="Erro de destinatário, valores, impostos, recusa da mercadoria etc."
                 required
               />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                Nota Fiscal de origem (PDF, XML ou imagem) <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <input
+                key={inputKey}
+                type="file"
+                accept=".pdf,.xml,.png,.jpg,.jpeg"
+                className="ntk-input"
+                onChange={(e) => {
+                  setArquivoNf(e.target.files?.[0] || null);
+                  setErro(null);
+                }}
+              />
+              <p className="text-xs text-neutral-500 mt-1">Tamanho máximo: 15 MB.</p>
             </div>
 
             {erro && (

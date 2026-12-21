@@ -27,11 +27,13 @@ export function PainelRefaturamentoCliente({
   perfil,
   isAdmin,
   comentariosIniciais,
+  anexos = {},
 }: {
   listaInicial: Item[];
   perfil: string;
   isAdmin: boolean;
   comentariosIniciais: Record<number, Comentario[]>;
+  anexos?: Record<number, { nome: string; url: string }>;
 }) {
   const [historico, setHistorico] = useState(comentariosIniciais);
   const [novos, setNovos] = useState<Record<number, string>>({});
@@ -91,6 +93,14 @@ export function PainelRefaturamentoCliente({
             <dd className="text-right">{item.cnpjOriginal}</dd>
             <dt className="text-neutral-500">NF original</dt>
             <dd className="text-right">{item.notaFiscalOriginal}</dd>
+            <dt className="text-neutral-500">NF de origem (anexo)</dt>
+            <dd className="text-right">
+              {anexos[item.id] ? (
+                <a href={anexos[item.id].url} target="_blank" rel="noreferrer" className="underline font-medium">Ver NF de origem</a>
+              ) : (
+                <span className="text-neutral-400">—</span>
+              )}
+            </dd>
             <dt className="text-neutral-500">Valor</dt>
             <dd className="text-right">{item.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd>
           </dl>

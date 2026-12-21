@@ -3,6 +3,7 @@ import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth"
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { ShellInterno } from "@/components/ShellInterno";
+import { anexosDasSolicitacoes } from "@/lib/anexoRefat";
 import { ListaAprovacoesRefaturamento } from "./ListaAprovacoesRefaturamento";
 
 export default async function PaginaAprovacoesRefaturamento() {
@@ -16,6 +17,8 @@ export default async function PaginaAprovacoesRefaturamento() {
     .from(schema.refaturamentos)
     .where(eq(schema.refaturamentos.status, "aguardando_aprovacao"));
 
+  const anexos = await anexosDasSolicitacoes(pendentes.map((p) => p.id));
+
   return (
     <>
       <ShellInterno nome={sessao.nome} perfil={sessao.perfil} subtitulo="Refaturamento · Aprovações" >
@@ -24,7 +27,7 @@ export default async function PaginaAprovacoesRefaturamento() {
         <p className="text-sm text-neutral-600 mb-6">
           Ao aprovar, a solicitação segue automaticamente para o Recebimento.
         </p>
-        <ListaAprovacoesRefaturamento solicitacoesIniciais={pendentes} somenteLeitura={somenteLeitura} />
+        <ListaAprovacoesRefaturamento solicitacoesIniciais={pendentes} somenteLeitura={somenteLeitura} anexos={anexos} />
       </div>
       </ShellInterno>
     </>

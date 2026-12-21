@@ -19,9 +19,11 @@ type Solicitacao = {
 export function ListaAprovacoesRefaturamento({
   solicitacoesIniciais,
   somenteLeitura = false,
+  anexos = {},
 }: {
   solicitacoesIniciais: Solicitacao[];
   somenteLeitura?: boolean;
+  anexos?: Record<number, { nome: string; url: string }>;
 }) {
   const [lista, setLista] = useState(solicitacoesIniciais);
   const [processando, setProcessando] = useState<number | null>(null);
@@ -70,6 +72,14 @@ export function ListaAprovacoesRefaturamento({
             <dd className="text-right">{s.solicitante} · {s.setorSolicitante}</dd>
             <dt className="text-neutral-500">NF original</dt>
             <dd className="text-right">{s.notaFiscalOriginal}</dd>
+            <dt className="text-neutral-500">NF de origem (anexo)</dt>
+            <dd className="text-right">
+              {anexos[s.id] ? (
+                <a href={anexos[s.id].url} target="_blank" rel="noreferrer" className="underline font-medium">Ver NF de origem</a>
+              ) : (
+                <span className="text-neutral-400">—</span>
+              )}
+            </dd>
             <dt className="text-neutral-500">Mercadoria saiu?</dt>
             <dd className="text-right">{s.mercadoriaSaiu === "sim" ? "Sim" : "Não"}</dd>
           </dl>
