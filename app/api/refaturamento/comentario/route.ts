@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   }
 
   const isAdmin = PERFIS_ADM.includes(sessao.perfil);
-  if (!isAdmin && PERFIL_ETAPA[sessao.perfil] !== r.etapaAtual) {
+  if (!isAdmin && PERFIL_ETAPA[sessao.perfil] !== (r.etapaAtual === "logistica" ? "recebimento" : r.etapaAtual)) {
     return NextResponse.json({ erro: "Você não tem acesso a esta etapa." }, { status: 403 });
   }
 

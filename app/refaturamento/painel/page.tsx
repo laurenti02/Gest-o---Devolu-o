@@ -62,7 +62,7 @@ export default async function PainelRefaturamento() {
         <div className="ntk-view">
           <h1 className="font-display text-2xl font-bold mb-1">Visão geral</h1>
           <p className="text-sm text-neutral-600 mb-6">
-            Acompanhamento completo do refaturamento: Aprovação ADM → Logística → Recebimento → Fiscal → Financeiro.
+            Acompanhamento completo do refaturamento: Aprovação ADM → Recebimento → Fiscal → Financeiro.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">

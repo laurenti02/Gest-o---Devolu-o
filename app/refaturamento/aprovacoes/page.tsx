@@ -22,7 +22,7 @@ export default async function PaginaAprovacoesRefaturamento() {
       <div className="ntk-view">
         <h1 className="font-display text-2xl font-bold mb-1">Aprovações de refaturamento</h1>
         <p className="text-sm text-neutral-600 mb-6">
-          Ao aprovar, a solicitação segue automaticamente para a Logística.
+          Ao aprovar, a solicitação segue automaticamente para o Recebimento.
         </p>
         <ListaAprovacoesRefaturamento solicitacoesIniciais={pendentes} somenteLeitura={somenteLeitura} />
       </div>

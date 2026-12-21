@@ -6,7 +6,6 @@ import { MarcaNTK } from "@/components/MarcaNTK";
 import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR } from "@/lib/perfis";
 
 function destinoPorPerfil(perfil: string): string {
-  if (perfil === "logistica") return "/refaturamento/painel"; // perfil exclusivo do Refaturamento
   if (PERFIS_ADM.includes(perfil)) return "/admin";
   if (PERFIS_APROVACAO.includes(perfil)) return "/aprovacoes";
   if (PERFIS_SETOR.includes(perfil)) return "/setor";

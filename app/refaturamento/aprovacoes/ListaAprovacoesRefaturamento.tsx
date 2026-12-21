@@ -82,7 +82,7 @@ export function ListaAprovacoesRefaturamento({
               <label className="block text-xs font-semibold mb-1">Comentário da aprovação (opcional)</label>
               <textarea
                 className="ntk-input text-sm mb-3"
-                placeholder="Motivo da decisão ou orientação para a Logística"
+                placeholder="Motivo da decisão ou orientação para o Recebimento"
                 value={comentarios[s.id] || ""}
                 onChange={(e) => setComentarios((c) => ({ ...c, [s.id]: e.target.value }))}
               />

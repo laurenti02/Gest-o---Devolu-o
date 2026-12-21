@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   await db.update(schema.refaturamentos)
     .set({
       status: decisao,
-      etapaAtual: decisao === "aprovado" ? "logistica" : null,
+      etapaAtual: decisao === "aprovado" ? "recebimento" : null,
       aprovadorEmail: sessao.email,
       aprovadorNome: sessao.nome,
       decisaoEm: new Date().toISOString(),

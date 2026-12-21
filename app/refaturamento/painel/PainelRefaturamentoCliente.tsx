@@ -17,7 +17,6 @@ type Item = {
 type Comentario = { usuario: string; acao: string; comentario: string; criadoEm: string };
 
 const ETAPA_POR_PERFIL: Record<string, string> = {
-  logistica: "logistica",
   recebimento: "recebimento",
   entrada_nfd: "fiscal",
   financeiro: "financeiro",
@@ -152,7 +151,7 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  // ---- Logística ----
+  // ---- Recebimento ----
   const [tipoRegularizacao, setTipoRegularizacao] = useState(item.mercadoriaSaiu === "sim" ? "Recusa registrada" : "Cancelamento");
   const [logComentario, setLogComentario] = useState("");
 
@@ -174,10 +173,8 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
     setEnviando(true);
     try {
       let body: Record<string, unknown> = { id: item.id };
-      if (item.etapaAtual === "logistica") {
+      if (item.etapaAtual === "recebimento" || item.etapaAtual === "logistica") {
         body = { ...body, tipoRegularizacao, comentario: logComentario };
-      } else if (item.etapaAtual === "recebimento") {
-        body = { ...body, comentario: recComentario };
       } else if (item.etapaAtual === "fiscal") {
         if (!chaveNfEntrada || !chaveNovaNfe) {
           setErro("Preencha as chaves obrigatórias.");
@@ -207,21 +204,14 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
 
   return (
     <div className="border-t pt-3 mt-1" style={{ borderColor: "var(--ntk-borda)" }}>
-      {item.etapaAtual === "logistica" && (
+      {(item.etapaAtual === "recebimento" || item.etapaAtual === "logistica") && (
         <div className="flex flex-col gap-2 mb-3">
-          <label className="text-sm font-medium">Como foi regularizado</label>
+          <label className="text-sm font-medium">Conferência do recebimento — como foi regularizado</label>
           <select className="ntk-input" value={tipoRegularizacao} onChange={(e) => setTipoRegularizacao(e.target.value)}>
             <option value="Cancelamento">Cancelamento da NF-e (mercadoria não saiu)</option>
             <option value="Recusa registrada">Recusa registrada pelo destinatário (mercadoria já enviada)</option>
           </select>
           <textarea className="ntk-input text-sm" placeholder="Comentário (opcional)" value={logComentario} onChange={(e) => setLogComentario(e.target.value)} />
-        </div>
-      )}
-
-      {item.etapaAtual === "recebimento" && (
-        <div className="flex flex-col gap-2 mb-3">
-          <label className="text-sm font-medium">Conferência do recebimento</label>
-          <textarea className="ntk-input text-sm" placeholder="Mercadoria recebida / observações (opcional)" value={recComentario} onChange={(e) => setRecComentario(e.target.value)} />
         </div>
       )}
 

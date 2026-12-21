@@ -16,13 +16,15 @@ export async function POST(req: NextRequest) {
 
   const minhaEtapa = PERFIL_ETAPA[sessao.perfil];
   const isAdmin = PERFIS_ADM.includes(sessao.perfil);
-  if (!isAdmin && minhaEtapa !== r.etapaAtual) {
+  const etapaReal = r.etapaAtual === "logistica" ? "recebimento" : r.etapaAtual;
+  if (!isAdmin && minhaEtapa !== etapaReal) {
     return NextResponse.json({ erro: "Você não tem acesso a esta etapa." }, { status: 403 });
   }
 
   const agora = new Date().toISOString();
 
-  if (r.etapaAtual === "logistica") {
+  // Etapas antigas "logistica" (já em andamento) passam a ser tratadas como Recebimento
+  if (r.etapaAtual === "logistica" || r.etapaAtual === "recebimento") {
     const { tipoRegularizacao, comentario } = body;
     if (!tipoRegularizacao) return NextResponse.json({ erro: "Informe o tipo de regularização." }, { status: 400 });
     await db.update(schema.refaturamentos).set({
@@ -30,22 +32,12 @@ export async function POST(req: NextRequest) {
       logComentario: comentario || null,
       logConcluidoEm: agora,
       logConcluidoPor: sessao.nome,
-      etapaAtual: "recebimento",
-      atualizadoEm: agora,
-    }).where(eq(schema.refaturamentos.id, r.id));
-    await db.insert(schema.refaturamentoHistorico).values({
-      refaturamentoId: r.id, usuario: sessao.nome,
-      acao: `Mercadoria regularizada (${tipoRegularizacao}) — enviado para Recebimento`, comentario: comentario || null,
-    });
-  } else if (r.etapaAtual === "recebimento") {
-    const { comentario } = body;
-    await db.update(schema.refaturamentos).set({
       etapaAtual: "fiscal",
       atualizadoEm: agora,
     }).where(eq(schema.refaturamentos.id, r.id));
     await db.insert(schema.refaturamentoHistorico).values({
       refaturamentoId: r.id, usuario: sessao.nome,
-      acao: "Recebimento conferido — enviado para Fiscal", comentario: comentario || null,
+      acao: `Recebimento conferido e mercadoria regularizada (${tipoRegularizacao}) — enviado para Fiscal`, comentario: comentario || null,
     });
   } else if (r.etapaAtual === "fiscal") {
     const { chaveNfEntrada, precisaSefaz, protocoloSefaz, chaveNovaNfe, comentario } = body;
