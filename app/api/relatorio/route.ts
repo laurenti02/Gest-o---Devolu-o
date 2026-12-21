@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getSessao, PERFIS_APROVACAO } from "@/lib/auth";
-import { STATUS_LABEL } from "@/lib/fluxo";
+import { STATUS_LABEL, STATUS_NAO_APROVADOS, STATUS_DEVOLVIDOS } from "@/lib/fluxo";
 
 export async function GET() {
   const sessao = await getSessao();
@@ -13,8 +13,8 @@ export async function GET() {
   const aprovacoes = await db.select().from(schema.aprovacoes);
 
   const totalSolicitacoes = todas.length;
-  const aprovadas = todas.filter((s) => s.status !== "aguardando_aprovacao" && s.status !== "reprovado");
-  const reprovadas = todas.filter((s) => s.status === "reprovado");
+  const aprovadas = todas.filter((s) => !STATUS_NAO_APROVADOS.includes(s.status));
+  const reprovadas = todas.filter((s) => STATUS_DEVOLVIDOS.includes(s.status));
   const pendentes = todas.filter((s) => s.status === "aguardando_aprovacao");
   const valorAprovado = aprovadas.reduce((acc, s) => acc + s.valor, 0);
 
@@ -60,11 +60,11 @@ export async function POST() {
   const todas = await db.select().from(schema.solicitacoes);
   const resumo = {
     total: todas.length,
-    aprovadas: todas.filter((s) => s.status !== "aguardando_aprovacao" && s.status !== "reprovado").length,
-    reprovadas: todas.filter((s) => s.status === "reprovado").length,
+    aprovadas: todas.filter((s) => !STATUS_NAO_APROVADOS.includes(s.status)).length,
+    reprovadas: todas.filter((s) => STATUS_DEVOLVIDOS.includes(s.status)).length,
     pendentes: todas.filter((s) => s.status === "aguardando_aprovacao").length,
     valorAprovado: todas
-      .filter((s) => s.status !== "aguardando_aprovacao" && s.status !== "reprovado")
+      .filter((s) => !STATUS_NAO_APROVADOS.includes(s.status))
       .reduce((acc, s) => acc + s.valor, 0),
     geradoEm: new Date().toISOString(),
     geradoPor: sessao.nome,

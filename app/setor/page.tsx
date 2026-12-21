@@ -31,6 +31,10 @@ export default async function PainelSetor() {
   const linhas = ids.length
     ? await db.select().from(schema.historico).where(inArray(schema.historico.solicitacaoId, ids))
     : [];
+  const anexosLinhas = ids.length ? await db.select().from(schema.anexosNf).where(inArray(schema.anexosNf.solicitacaoId, ids)) : [];
+  const anexos: Record<number, { arquivoNome: string; arquivoPath: string }> = {};
+  for (const a of anexosLinhas) anexos[a.solicitacaoId] = { arquivoNome: a.arquivoNome, arquivoPath: a.arquivoPath };
+
   const comentarios: Record<number, { usuario: string; acao: string; comentario: string; criadoEm: string }[]> = {};
   for (const h of linhas.sort((a, b) => a.id - b.id)) {
     if (!h.comentario || h.solicitacaoId == null) continue;
@@ -52,7 +56,7 @@ export default async function PainelSetor() {
         <p className="text-sm text-neutral-600 mb-6">
           Pendências, prazos e liberação da próxima etapa do fluxo de devolução.
         </p>
-        <PainelSetorCliente etapasIniciais={comSolicitacao} comentariosIniciais={comentarios} />
+        <PainelSetorCliente etapasIniciais={comSolicitacao} comentariosIniciais={comentarios} anexos={anexos} />
       </div>
       </ShellInterno>
     </>

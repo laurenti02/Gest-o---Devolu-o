@@ -27,7 +27,15 @@ export async function GET(
       .where(eq(schema.anexosNf.solicitacaoId, solicitacao.id))
   )[0];
 
-  // Visão pública: sem nomes de aprovadores, comentários internos, setores ou indicadores
+  const retornada = solicitacao.status === "retornado_solicitante";
+  let motivoRetorno: string | null = null;
+  if (retornada) {
+    const decisoes = await db.select().from(schema.aprovacoes).where(eq(schema.aprovacoes.solicitacaoId, solicitacao.id));
+    motivoRetorno = decisoes.filter((d) => d.decisao === "retornado").slice(-1)[0]?.comentario ?? null;
+  }
+
+  // Visão pública: sem nomes de aprovadores, comentários internos, setores ou indicadores.
+  // Só quando a solicitação volta para correção é que os dados editáveis e o motivo do retorno aparecem.
   return NextResponse.json({
     protocolo: solicitacao.protocolo,
     empresa: solicitacao.empresa,
@@ -35,7 +43,19 @@ export async function GET(
     status: solicitacao.status,
     statusLabel: STATUS_LABEL[solicitacao.status] ?? solicitacao.status,
     criadoEm: solicitacao.criadoEm,
-    podeAnexarNf: solicitacao.status !== "aguardando_aprovacao" && solicitacao.status !== "reprovado" && !anexo,
     nfJaAnexada: Boolean(anexo),
+    retornada,
+    motivoRetorno,
+    dadosParaCorrecao: retornada
+      ? {
+          empresa: solicitacao.empresa,
+          cnpj: solicitacao.cnpj,
+          nomeSolicitante: solicitacao.nomeSolicitante,
+          responsavelRegional: solicitacao.responsavelRegional,
+          nfOrigem: solicitacao.nfOrigem,
+          valor: String(solicitacao.valor),
+          motivo: solicitacao.motivo,
+        }
+      : null,
   });
 }

@@ -2,6 +2,7 @@ const VARIANTE: Record<string, string> = {
   aguardando_aprovacao: "ntk-pill-warn",
   aprovado: "ntk-pill-ok",
   reprovado: "ntk-pill-bad",
+  retornado_solicitante: "ntk-pill-warn",
   em_andamento: "ntk-pill-info",
   concluido: "ntk-pill-ok",
   pendente: "ntk-pill-warn",

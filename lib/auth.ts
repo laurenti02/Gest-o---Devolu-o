@@ -46,4 +46,4 @@ export async function getSessao(): Promise<SessionUser | null> {
   }
 }
 
-export { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "./perfis";
+export { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA, PERFIS_DECISORES } from "./perfis";

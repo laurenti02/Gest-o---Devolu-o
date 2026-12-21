@@ -12,14 +12,17 @@ type StatusProtocolo = {
   status: string;
   statusLabel: string;
   criadoEm: string;
-  podeAnexarNf: boolean;
   nfJaAnexada: boolean;
+  retornada: boolean;
+  motivoRetorno: string | null;
+  dadosParaCorrecao: Record<string, string> | null;
 };
 
 const CORES_STATUS: Record<string, string> = {
   aguardando_aprovacao: "var(--ntk-laranja-forte)",
   aprovado: "var(--ntk-verde)",
   reprovado: "var(--ntk-vermelho)",
+  retornado_solicitante: "var(--ntk-laranja-forte)",
   em_andamento: "var(--ntk-verde)",
   concluido: "var(--ntk-verde)",
 };
@@ -30,8 +33,10 @@ export default function PaginaProtocolo() {
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [arquivo, setArquivo] = useState<File | null>(null);
-  const [enviandoNf, setEnviandoNf] = useState(false);
-  const [msgNf, setMsgNf] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const [edicao, setEdicao] = useState<Record<string, string>>({});
+  const [observacao, setObservacao] = useState("");
 
   async function carregar() {
     setCarregando(true);
@@ -44,6 +49,7 @@ export default function PaginaProtocolo() {
         return;
       }
       setDados(json);
+      if (json.dadosParaCorrecao) setEdicao(json.dadosParaCorrecao);
     } catch {
       setErro("Falha ao consultar o protocolo.");
     } finally {
@@ -56,33 +62,29 @@ export default function PaginaProtocolo() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.protocolo]);
 
-  async function enviarNf(e: React.FormEvent) {
+  async function reenviar(e: React.FormEvent) {
     e.preventDefault();
-    if (!arquivo) return;
-    setEnviandoNf(true);
-    setMsgNf(null);
+    setEnviando(true);
+    setMsg(null);
     try {
       const form = new FormData();
-      form.append("protocolo", String(params.protocolo));
-      form.append("arquivo", arquivo);
-      const resp = await fetch("/api/anexos", { method: "POST", body: form });
+      for (const [k, v] of Object.entries(edicao)) form.append(k, v);
+      form.append("observacao", observacao);
+      if (arquivo) form.append("arquivo", arquivo);
+      const resp = await fetch(`/api/solicitacoes/${params.protocolo}/reenviar`, { method: "POST", body: form });
       const json = await resp.json();
       if (!resp.ok) {
-        setMsgNf({ tipo: "erro", texto: json.erro || "Falha ao enviar a NF." });
+        setMsg({ tipo: "erro", texto: json.erro || "Não foi possível reenviar." });
         return;
       }
-      setMsgNf({
-        tipo: "ok",
-        texto:
-          json.status === "conferido"
-            ? "NF de devolução recebida e validada com sucesso."
-            : "NF de devolução recebida. Algumas informações precisarão de conferência manual.",
-      });
+      setMsg({ tipo: "ok", texto: "Solicitação corrigida e reenviada para aprovação." });
+      setArquivo(null);
+      setObservacao("");
       carregar();
     } catch {
-      setMsgNf({ tipo: "erro", texto: "Falha de conexão ao enviar o arquivo." });
+      setMsg({ tipo: "erro", texto: "Falha de conexão ao reenviar." });
     } finally {
-      setEnviandoNf(false);
+      setEnviando(false);
     }
   }
 
@@ -138,45 +140,79 @@ export default function PaginaProtocolo() {
 
               {dados.status === "aguardando_aprovacao" && (
                 <p className="text-sm text-neutral-600 mt-5">
-                  Sua solicitação está em análise pela Diretoria e Gerência. Assim que for aprovada,
-                  esta página liberará o envio da NF de devolução.
+                  Sua solicitação e a NF de devolução foram recebidas e estão em análise pela Diretoria ou Gerência.
+                  Acompanhe o andamento por esta página.
                 </p>
               )}
 
               {dados.status === "reprovado" && (
                 <p className="text-sm mt-5" style={{ color: "var(--ntk-vermelho)" }}>
-                  Esta solicitação foi reprovada. Entre em contato com seu responsável regional para mais informações.
+                  Esta solicitação foi encerrada. Entre em contato com seu responsável regional para mais informações.
                 </p>
               )}
 
-              {dados.nfJaAnexada && dados.status !== "reprovado" && (
+              {dados.status !== "aguardando_aprovacao" && dados.status !== "reprovado" && !dados.retornada && (
                 <p className="text-sm text-neutral-600 mt-5">
-                  A NF de devolução já foi recebida. Acompanhe o andamento com seu contato interno.
+                  Sua solicitação foi aprovada e está em andamento. Acompanhe com seu contato interno.
                 </p>
               )}
 
-              {dados.podeAnexarNf && (
-                <form onSubmit={enviarNf} className="mt-6 border-t pt-5" style={{ borderColor: "var(--ntk-borda)" }}>
-                  <label className="text-sm font-medium block mb-1">Anexar NF de devolução (PDF, XML ou imagem)</label>
-                  <input
-                    type="file"
-                    accept=".pdf,.xml,.png,.jpg,.jpeg"
-                    onChange={(e) => setArquivo(e.target.files?.[0] || null)}
-                    className="ntk-input"
-                  />
-                  {msgNf && (
+              {dados.retornada && dados.dadosParaCorrecao && (
+                <form onSubmit={reenviar} className="mt-5 flex flex-col gap-3">
+                  <div className="text-sm px-3 py-3 rounded" style={{ background: "var(--ntk-warn-bg, #fce3d2)", color: "var(--ntk-laranja-forte)" }}>
+                    <p className="font-semibold mb-1">Solicitação retornada para correção</p>
+                    <p style={{ color: "var(--ntk-preto)" }}>{dados.motivoRetorno || "Revise os dados e a NF e reenvie."}</p>
+                  </div>
+
+                  {[
+                    ["empresa", "Nome da empresa"],
+                    ["cnpj", "CNPJ"],
+                    ["nomeSolicitante", "Nome do solicitante"],
+                    ["responsavelRegional", "Responsável regional"],
+                    ["nfOrigem", "NF de origem"],
+                    ["valor", "Valor da nota de devolução (R$)"],
+                    ["motivo", "Motivo da devolução"],
+                  ].map(([campo, rotulo]) => (
+                    <div key={campo}>
+                      <label className="text-sm font-medium block mb-1">{rotulo}</label>
+                      <input
+                        className="ntk-input"
+                        value={edicao[campo] ?? ""}
+                        onChange={(e) => setEdicao((d) => ({ ...d, [campo]: e.target.value }))}
+                        required
+                      />
+                    </div>
+                  ))}
+
+                  <div>
+                    <label className="text-sm font-medium block mb-1">Trocar a NF de devolução (opcional)</label>
+                    <input
+                      type="file"
+                      accept=".pdf,.xml,.png,.jpg,.jpeg"
+                      onChange={(e) => setArquivo(e.target.files?.[0] || null)}
+                      className="ntk-input"
+                    />
+                    <p className="text-xs text-neutral-500 mt-1">Se não enviar um arquivo novo, a NF anterior é mantida.</p>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium block mb-1">Mensagem para o aprovador (opcional)</label>
+                    <textarea className="ntk-input" value={observacao} onChange={(e) => setObservacao(e.target.value)} />
+                  </div>
+
+                  {msg && (
                     <p
-                      className="text-sm px-3 py-2 rounded mt-3"
+                      className="text-sm px-3 py-2 rounded"
                       style={{
-                        background: msgNf.tipo === "ok" ? "var(--ntk-ok-bg)" : "var(--ntk-bad-bg)",
-                        color: msgNf.tipo === "ok" ? "var(--ntk-verde)" : "var(--ntk-vermelho)",
+                        background: msg.tipo === "ok" ? "var(--ntk-ok-bg)" : "var(--ntk-bad-bg)",
+                        color: msg.tipo === "ok" ? "var(--ntk-verde)" : "var(--ntk-vermelho)",
                       }}
                     >
-                      {msgNf.texto}
+                      {msg.texto}
                     </p>
                   )}
-                  <button type="submit" disabled={!arquivo || enviandoNf} className="ntk-btn-primary py-2.5 px-4 text-sm mt-3">
-                    {enviandoNf ? "Enviando..." : "Enviar NF de devolução"}
+                  <button type="submit" disabled={enviando} className="ntk-btn-primary py-3 text-sm">
+                    {enviando ? "Enviando..." : "Reenviar para aprovação"}
                   </button>
                 </form>
               )}

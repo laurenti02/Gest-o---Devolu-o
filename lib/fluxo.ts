@@ -1,11 +1,13 @@
 // Definição central do fluxo por setor, SLAs e helpers de protocolo/prazo
 
 export const ETAPAS_FLUXO = [
-  { setor: "validacao_nfd", ordem: 1, label: "Validação NFD", prazoHorasUteis: 8 },
-  { setor: "retorno_adm", ordem: 2, label: "Retorno ADM", prazoHorasUteis: 4 },
-  { setor: "transportes", ordem: 3, label: "Transportes (Coleta/Entrega)", prazoHorasUteis: 24 },
-  { setor: "recebimento", ordem: 4, label: "Recebimento", prazoHorasUteis: 24 },
-  { setor: "financeiro", ordem: 5, label: "Financeiro", prazoHorasUteis: 24 },
+  // A 1ª etapa nasce quando Diretoria ou Gerente aprova: a solicitação vem direto para o ADM.
+  { setor: "adm", ordem: 1, label: "ADM — Direcionamento", prazoHorasUteis: 4 },
+  { setor: "validacao_nfd", ordem: 2, label: "Validação NFD", prazoHorasUteis: 8 },
+  { setor: "retorno_adm", ordem: 3, label: "Retorno ADM", prazoHorasUteis: 4 },
+  { setor: "transportes", ordem: 4, label: "Transportes (Coleta/Entrega)", prazoHorasUteis: 24 },
+  { setor: "recebimento", ordem: 5, label: "Recebimento", prazoHorasUteis: 24 },
+  { setor: "financeiro", ordem: 6, label: "Financeiro", prazoHorasUteis: 24 },
 ] as const;
 
 // O perfil "coleta" cuida da etapa "transportes"; nos demais, perfil e etapa têm o mesmo nome.
@@ -14,6 +16,7 @@ export function setorDoPerfil(perfil: string): string {
 }
 
 export const SETOR_LABEL: Record<string, string> = {
+  adm: "ADM — Direcionamento",
   validacao_nfd: "Validação NFD",
   retorno_adm: "Retorno ADM",
   transportes: "Transportes",
@@ -31,9 +34,15 @@ export const STATUS_LABEL: Record<string, string> = {
   aguardando_aprovacao: "Aguardando aprovação",
   aprovado: "Aprovado",
   reprovado: "Reprovado",
+  retornado_solicitante: "Retornada ao solicitante",
   em_andamento: "Em andamento",
   concluido: "Concluído",
 };
+
+// Status em que a solicitação ainda NÃO foi aprovada
+export const STATUS_NAO_APROVADOS = ["aguardando_aprovacao", "reprovado", "retornado_solicitante"];
+// Status "devolvida" (antigo reprovado + novo retorno ao solicitante)
+export const STATUS_DEVOLVIDOS = ["reprovado", "retornado_solicitante"];
 
 export function gerarProtocolo(id: number): string {
   const ano = new Date().getFullYear();

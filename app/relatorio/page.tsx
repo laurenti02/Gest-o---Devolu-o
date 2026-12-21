@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessao, PERFIS_APROVACAO } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { STATUS_LABEL } from "@/lib/fluxo";
+import { STATUS_LABEL, STATUS_NAO_APROVADOS, STATUS_DEVOLVIDOS } from "@/lib/fluxo";
 import { ShellInterno } from "@/components/ShellInterno";
 import { StatusPill } from "@/components/StatusPill";
 import { BotoesDownload } from "./BotoesDownload";
@@ -14,8 +14,8 @@ export default async function PaginaRelatorio() {
   const todas = await db.select().from(schema.solicitacoes);
   const aprovacoes = await db.select().from(schema.aprovacoes);
 
-  const aprovadas = todas.filter((s) => s.status !== "aguardando_aprovacao" && s.status !== "reprovado");
-  const reprovadas = todas.filter((s) => s.status === "reprovado");
+  const aprovadas = todas.filter((s) => !STATUS_NAO_APROVADOS.includes(s.status));
+  const reprovadas = todas.filter((s) => STATUS_DEVOLVIDOS.includes(s.status));
   const pendentes = todas.filter((s) => s.status === "aguardando_aprovacao");
   const valorAprovado = aprovadas.reduce((acc, s) => acc + s.valor, 0);
 
@@ -36,7 +36,7 @@ export default async function PaginaRelatorio() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           <CardIndicador rotulo="Total de solicitações" valor={todas.length} />
           <CardIndicador rotulo="Aprovadas" valor={aprovadas.length} cor="var(--ntk-verde)" />
-          <CardIndicador rotulo="Reprovadas" valor={reprovadas.length} cor="var(--ntk-vermelho)" />
+          <CardIndicador rotulo="Retornadas ao solicitante" valor={reprovadas.length} cor="var(--ntk-vermelho)" />
           <CardIndicador rotulo="Pendentes" valor={pendentes.length} cor="var(--ntk-laranja-forte)" />
         </div>
 

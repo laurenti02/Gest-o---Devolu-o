@@ -15,21 +15,29 @@ type Solicitacao = {
   motivo: string;
   criadoEm: string;
   decisoes: Decisao[];
+  anexo: { arquivoNome: string; arquivoPath: string; inconsistencias: string[] } | null;
 };
 
 export function ListaAprovacoes({
   solicitacoesIniciais,
   emailUsuario,
+  podeDecidir,
 }: {
   solicitacoesIniciais: Solicitacao[];
   emailUsuario: string;
+  podeDecidir: boolean;
 }) {
   const [lista, setLista] = useState(solicitacoesIniciais);
   const [comentarios, setComentarios] = useState<Record<number, string>>({});
   const [processando, setProcessando] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<Record<number, string>>({});
 
-  async function decidir(id: number, decisao: "aprovado" | "reprovado") {
+  async function decidir(id: number, decisao: "aprovado" | "retornado") {
+    if (decisao === "retornado" && !(comentarios[id] || "").trim()) {
+      setMensagem((m) => ({ ...m, [id]: "Para retornar ao solicitante, escreva no comentário o que precisa ser corrigido." }));
+      return;
+    }
+    setMensagem((m) => ({ ...m, [id]: "" }));
     setProcessando(id);
     try {
       const resp = await fetch("/api/aprovacoes", {
@@ -42,17 +50,7 @@ export function ListaAprovacoes({
         setMensagem((m) => ({ ...m, [id]: json.erro }));
         return;
       }
-      if (json.statusFinal !== "aguardando_aprovacao") {
-        setLista((l) => l.filter((s) => s.id !== id));
-      } else {
-        setLista((l) =>
-          l.map((s) =>
-            s.id === id
-              ? { ...s, decisoes: [...s.decisoes, { aprovadorEmail: emailUsuario, aprovadorNome: "Você", decisao, comentario: comentarios[id] || null }] }
-              : s
-          )
-        );
-      }
+      setLista((l) => l.filter((s) => s.id !== id));
     } finally {
       setProcessando(null);
     }
@@ -65,7 +63,6 @@ export function ListaAprovacoes({
   return (
     <div className="flex flex-col gap-4">
       {lista.map((s) => {
-        const jaVotou = s.decisoes.some((d) => d.aprovadorEmail === emailUsuario);
         return (
           <div key={s.id} className="ntk-card p-5">
             <div className="flex items-center justify-between mb-3">
@@ -90,27 +87,30 @@ export function ListaAprovacoes({
               {s.motivo}
             </p>
 
-            {s.decisoes.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3">
-                {s.decisoes.map((d, i) => (
-                  <span
-                    key={i}
-                    className="ntk-tag"
-                    style={{ color: d.decisao === "aprovado" ? "var(--ntk-verde)" : "var(--ntk-vermelho)" }}
-                  >
-                    {d.aprovadorNome}: {d.decisao}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="mb-3 text-sm">
+              {s.anexo ? (
+                <a href={s.anexo.arquivoPath} target="_blank" rel="noreferrer" className="underline underline-offset-4 font-medium" style={{ color: "var(--ntk-laranja-forte)" }}>
+                  Ver NF de devolução anexada ({s.anexo.arquivoNome})
+                </a>
+              ) : (
+                <span className="text-neutral-500">Sem NF anexada.</span>
+              )}
+              {s.anexo && s.anexo.inconsistencias.length > 0 && (
+                <ul className="mt-1 text-xs list-disc pl-5" style={{ color: "var(--ntk-vermelho)" }}>
+                  {s.anexo.inconsistencias.map((i, k) => (
+                    <li key={k}>{i}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-            {jaVotou ? (
-              <p className="text-xs text-neutral-500">Aguardando a outra aprovação obrigatória.</p>
+            {!podeDecidir ? (
+              <p className="text-xs text-neutral-500">Somente Diretoria ou Gerência decidem. Você pode acompanhar a fila.</p>
             ) : (
               <>
                 <textarea
                   className="ntk-input text-sm mb-2"
-                  placeholder="Comentário (opcional)"
+                  placeholder="Comentário (obrigatório para retornar ao solicitante)"
                   value={comentarios[s.id] || ""}
                   onChange={(e) => setComentarios((c) => ({ ...c, [s.id]: e.target.value }))}
                 />
@@ -129,11 +129,10 @@ export function ListaAprovacoes({
                   </button>
                   <button
                     disabled={processando === s.id}
-                    onClick={() => decidir(s.id, "reprovado")}
+                    onClick={() => decidir(s.id, "retornado")}
                     className="ntk-btn-outline px-4 py-2 text-sm"
-                    style={{ borderColor: "var(--ntk-vermelho)", color: "var(--ntk-vermelho)" }}
                   >
-                    Reprovar
+                    Retornar ao solicitante
                   </button>
                 </div>
               </>

@@ -34,6 +34,8 @@ export default function PaginaInicial() {
   const [erro, setErro] = useState<string | null>(null);
   const [protocolo, setProtocolo] = useState<string | null>(null);
   const [buscaProtocolo, setBuscaProtocolo] = useState("");
+  const [arquivoNf, setArquivoNf] = useState<File | null>(null);
+  const [inputKey, setInputKey] = useState(0);
 
   function atualizar(campo: keyof typeof CAMPOS_INICIAIS, valor: string) {
     setCampos((c) => ({ ...c, [campo]: valor }));
@@ -47,13 +49,16 @@ export default function PaginaInicial() {
       setErro("Escolha o motivo da devolução.");
       return;
     }
+    if (!arquivoNf) {
+      setErro("Anexe a NF de devolução (PDF, XML ou imagem) no início do formulário.");
+      return;
+    }
     setEnviando(true);
     try {
-      const resp = await fetch("/api/solicitacoes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(campos),
-      });
+      const corpo = new FormData();
+      for (const [k, v] of Object.entries(campos)) corpo.append(k, v);
+      corpo.append("arquivo", arquivoNf);
+      const resp = await fetch("/api/solicitacoes", { method: "POST", body: corpo });
       const dados = await resp.json();
       if (!resp.ok) {
         setErro(dados.erro || "Não foi possível registrar a solicitação.");
@@ -61,6 +66,8 @@ export default function PaginaInicial() {
       }
       setProtocolo(dados.protocolo);
       setCampos(CAMPOS_INICIAIS);
+      setArquivoNf(null);
+      setInputKey((k) => k + 1);
       setMotivoOutro(false);
       setMotivoOutroTexto("");
     } catch {
@@ -80,8 +87,8 @@ export default function PaginaInicial() {
           </div>
           <div className="font-display text-3xl font-bold mb-1">{protocolo}</div>
           <p className="text-sm text-neutral-600 mt-3">
-            Guarde este número de protocolo. Ele será usado para consultar o andamento e, após a
-            aprovação, para anexar a NF de devolução.
+            Guarde este número de protocolo. Ele será usado para consultar o andamento. Se a
+            solicitação precisar de correção, ela voltará para você neste mesmo protocolo.
           </p>
           <div className="flex flex-col gap-2 mt-6">
             <Link href={`/protocolo/${protocolo}`} className="ntk-btn-primary py-2.5 px-4 text-sm text-center">
@@ -146,6 +153,22 @@ export default function PaginaInicial() {
           </p>
 
           <form onSubmit={enviar} className="flex flex-col gap-4">
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                NF de devolução (PDF, XML ou imagem) <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <input
+                key={inputKey}
+                type="file"
+                accept=".pdf,.xml,.png,.jpg,.jpeg"
+                className="ntk-input"
+                onChange={(e) => {
+                  setArquivoNf(e.target.files?.[0] || null);
+                  setErro(null);
+                }}
+              />
+              <p className="text-xs text-neutral-500 mt-1">Anexe a nota logo aqui, junto com a solicitação. Tamanho máximo: 15 MB.</p>
+            </div>
             <Campo label="Nome da empresa" valor={campos.empresa} onChange={(v) => atualizar("empresa", v)} />
             <Campo label="CNPJ" valor={campos.cnpj} onChange={(v) => atualizar("cnpj", v)} placeholder="00.000.000/0000-00" />
             <Campo label="Nome do solicitante" valor={campos.nomeSolicitante} onChange={(v) => atualizar("nomeSolicitante", v)} />

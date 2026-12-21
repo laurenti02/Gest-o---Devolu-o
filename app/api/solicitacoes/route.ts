@@ -2,56 +2,49 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { gerarProtocolo } from "@/lib/fluxo";
 import { eq } from "drizzle-orm";
+import { validarCampos } from "@/lib/solicitacao";
+import { validarArquivoNf, salvarAnexoNf } from "@/lib/anexoNf";
 
+// Cadastro da solicitação JÁ COM a NF de devolução anexada (formulário multipart)
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { empresa, cnpj, nomeSolicitante, responsavelRegional, nfOrigem, valor, motivo } = body;
+    const form = await req.formData();
+    const arquivo = form.get("arquivo");
 
-    const camposObrigatorios = { empresa, cnpj, nomeSolicitante, responsavelRegional, nfOrigem, valor, motivo };
-    for (const [campo, valorCampo] of Object.entries(camposObrigatorios)) {
-      if (valorCampo === undefined || valorCampo === null || String(valorCampo).trim() === "") {
-        return NextResponse.json(
-          { erro: `Campo obrigatório não preenchido: ${campo}` },
-          { status: 400 }
-        );
-      }
-    }
+    const campos = validarCampos((n) => (form.get(n) as string | null));
+    if ("erro" in campos) return NextResponse.json({ erro: campos.erro }, { status: 400 });
+    const d = campos.dados;
 
-    const valorNumerico = Number(valor);
-    if (Number.isNaN(valorNumerico) || valorNumerico <= 0) {
-      return NextResponse.json({ erro: "Valor da nota inválido." }, { status: 400 });
+    if (!(arquivo instanceof File) || arquivo.size === 0) {
+      return NextResponse.json({ erro: "Anexe a NF de devolução (PDF, XML ou imagem)." }, { status: 400 });
     }
+    const erroArquivo = validarArquivoNf(arquivo);
+    if (erroArquivo) return NextResponse.json({ erro: erroArquivo }, { status: 400 });
 
     const inserted = await db
       .insert(schema.solicitacoes)
-      .values({
-        protocolo: "TEMP",
-        empresa: String(empresa).trim(),
-        cnpj: String(cnpj).trim(),
-        nomeSolicitante: String(nomeSolicitante).trim(),
-        responsavelRegional: String(responsavelRegional).trim(),
-        nfOrigem: String(nfOrigem).trim(),
-        valor: valorNumerico,
-        motivo: String(motivo).trim(),
-        status: "aguardando_aprovacao",
-      })
+      .values({ protocolo: "TEMP", ...d, status: "aguardando_aprovacao" })
       .returning({ id: schema.solicitacoes.id });
 
     const id = Number(inserted[0].id);
     const protocolo = gerarProtocolo(id);
 
-    await db.update(schema.solicitacoes)
-      .set({ protocolo })
-      .where(eq(schema.solicitacoes.id, id));
+    try {
+      await salvarAnexoNf({ id, protocolo, cnpj: d.cnpj }, arquivo);
+    } catch (e) {
+      // não deixa solicitação sem NF
+      await db.delete(schema.solicitacoes).where(eq(schema.solicitacoes.id, id));
+      console.error(e);
+      return NextResponse.json({ erro: "Não foi possível salvar a NF. Tente novamente." }, { status: 500 });
+    }
 
-    await db.insert(schema.historico)
-      .values({
-        solicitacaoId: id,
-        usuario: nomeSolicitante,
-        acao: "Solicitação cadastrada",
-        comentario: null,
-      });
+    await db.update(schema.solicitacoes).set({ protocolo }).where(eq(schema.solicitacoes.id, id));
+    await db.insert(schema.historico).values({
+      solicitacaoId: id,
+      usuario: d.nomeSolicitante,
+      acao: "Solicitação cadastrada com NF de devolução anexada",
+      comentario: null,
+    });
 
     return NextResponse.json({ protocolo }, { status: 201 });
   } catch (e) {

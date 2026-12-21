@@ -26,9 +26,11 @@ const COLUNAS = [
 export function PainelSetorCliente({
   etapasIniciais,
   comentariosIniciais,
+  anexos,
 }: {
   etapasIniciais: Etapa[];
   comentariosIniciais: Record<number, Comentario[]>;
+  anexos: Record<number, { arquivoNome: string; arquivoPath: string }>;
 }) {
   const [historico, setHistorico] = useState(comentariosIniciais);
   const [etapas, setEtapas] = useState(etapasIniciais);
@@ -114,6 +116,17 @@ export function PainelSetorCliente({
                   </div>
                   <p className="text-sm font-medium">{e.solicitacao?.empresa}</p>
                   <p className="text-xs text-neutral-500 mb-2">{SETOR_LABEL[e.setor] ?? e.setor}</p>
+                  {anexos[e.solicitacaoId] && (
+                    <a
+                      href={anexos[e.solicitacaoId].arquivoPath}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs underline underline-offset-4 font-medium block mb-2"
+                      style={{ color: "var(--ntk-laranja-forte)" }}
+                    >
+                      Ver NF de devolução
+                    </a>
+                  )}
 
                   {(historico[e.solicitacaoId] || []).length > 0 && (
                     <div className="mb-2 rounded border p-2 text-xs" style={{ borderColor: "var(--ntk-borda)", background: "#f8fafc" }}>

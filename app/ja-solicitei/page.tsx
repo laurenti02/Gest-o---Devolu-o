@@ -19,7 +19,7 @@ export default function JaSolicitei() {
         <MarcaNTK subtitulo="Controle de Devoluções" />
         <h1 className="font-display text-2xl font-bold mt-6 mb-1">Já solicitei</h1>
         <p className="text-sm text-neutral-600 mb-6">
-          Informe o número do protocolo para consultar o andamento ou anexar a NF de devolução.
+          Informe o número do protocolo para consultar o andamento ou responder a uma correção solicitada.
         </p>
         <form onSubmit={buscar} className="flex flex-col gap-3">
           <input

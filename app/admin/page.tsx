@@ -17,7 +17,7 @@ export default async function PainelAdmin() {
   const etapas = await db.select().from(schema.etapas);
 
   const emAndamento = todas.filter((s) => s.status === "em_andamento");
-  const aguardandoNfd = todas.filter((s) => s.status === "aprovado");
+  const aguardandoAdm = todas.filter((s) => s.status === "aprovado");
   const atrasadas = etapas.filter((e) => estaAtrasado(e.prazoLimite, e.status));
 
   return (
@@ -31,7 +31,7 @@ export default async function PainelAdmin() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           <Indicador rotulo="Total" valor={todas.length} />
-          <Indicador rotulo="Aguardando NFD" valor={aguardandoNfd.length} cor="var(--ntk-laranja-forte)" />
+          <Indicador rotulo="Aguardando ADM" valor={aguardandoAdm.length} cor="var(--ntk-laranja-forte)" />
           <Indicador rotulo="Em andamento" valor={emAndamento.length} cor="var(--ntk-verde)" />
           <Indicador rotulo="Etapas atrasadas" valor={atrasadas.length} cor="var(--ntk-vermelho)" />
         </div>

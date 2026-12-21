@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
           prazoLimite: calcularPrazoLimite(proxima.prazoHorasUteis),
         });
       await db.update(schema.solicitacoes)
-        .set({ etapaAtual: proxima.setor, atualizadoEm: new Date().toISOString() })
+        .set({ status: "em_andamento", etapaAtual: proxima.setor, atualizadoEm: new Date().toISOString() })
         .where(eq(schema.solicitacoes.id, etapa.solicitacaoId));
     } else {
       await db.update(schema.solicitacoes)

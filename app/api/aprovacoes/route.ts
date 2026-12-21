@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq, and } from "drizzle-orm";
-import { getSessao, PERFIS_APROVACAO } from "@/lib/auth";
+import { getSessao, PERFIS_APROVACAO, PERFIS_DECISORES } from "@/lib/auth";
+import { ETAPAS_FLUXO, calcularPrazoLimite } from "@/lib/fluxo";
 
 export async function GET() {
   const sessao = await getSessao();
@@ -29,92 +30,67 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const sessao = await getSessao();
-  if (!sessao || !PERFIS_APROVACAO.includes(sessao.perfil)) {
-    return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
+  if (!sessao || !PERFIS_DECISORES.includes(sessao.perfil)) {
+    return NextResponse.json({ erro: "Somente Diretoria ou Gerência podem decidir." }, { status: 401 });
   }
 
   const { solicitacaoId, decisao, comentario } = await req.json();
-  if (!["aprovado", "reprovado"].includes(decisao)) {
+  if (!["aprovado", "retornado"].includes(decisao)) {
     return NextResponse.json({ erro: "Decisão inválida." }, { status: 400 });
+  }
+  const texto = String(comentario ?? "").trim();
+  if (decisao === "retornado" && !texto) {
+    return NextResponse.json({ erro: "Explique o que o solicitante precisa corrigir." }, { status: 400 });
   }
 
   const solicitacao = (
-    await db
-      .select()
-      .from(schema.solicitacoes)
-      .where(eq(schema.solicitacoes.id, Number(solicitacaoId)))
+    await db.select().from(schema.solicitacoes).where(eq(schema.solicitacoes.id, Number(solicitacaoId)))
   )[0];
-
   if (!solicitacao) {
     return NextResponse.json({ erro: "Solicitação não encontrada." }, { status: 404 });
   }
-  if (solicitacao.status !== "aguardando_aprovacao") {
-    return NextResponse.json({ erro: "Solicitação já foi decidida." }, { status: 409 });
+
+  // Basta UMA decisão: quem decidir primeiro encerra a análise (a atualização só vale se ainda estiver pendente)
+  const novoStatus = decisao === "aprovado" ? "aprovado" : "retornado_solicitante";
+  const travado = await db
+    .update(schema.solicitacoes)
+    .set({
+      status: novoStatus,
+      etapaAtual: decisao === "aprovado" ? "adm" : null,
+      atualizadoEm: new Date().toISOString(),
+    })
+    .where(and(eq(schema.solicitacoes.id, solicitacao.id), eq(schema.solicitacoes.status, "aguardando_aprovacao")))
+    .returning({ id: schema.solicitacoes.id });
+  if (travado.length === 0) {
+    return NextResponse.json({ erro: "Esta solicitação já foi decidida por outro responsável." }, { status: 409 });
   }
 
-  // evita duplo voto do mesmo usuário
-  const jaVotou = (
-    await db
-      .select()
-      .from(schema.aprovacoes)
-      .where(
-        and(
-          eq(schema.aprovacoes.solicitacaoId, solicitacao.id),
-          eq(schema.aprovacoes.aprovadorEmail, sessao.email)
-        )
-      )
-  )[0];
-  if (jaVotou) {
-    return NextResponse.json({ erro: "Você já registrou uma decisão para esta solicitação." }, { status: 409 });
-  }
+  await db.insert(schema.aprovacoes).values({
+    solicitacaoId: solicitacao.id,
+    aprovadorEmail: sessao.email,
+    aprovadorNome: sessao.nome,
+    decisao,
+    comentario: texto || null,
+  });
 
-  await db.insert(schema.aprovacoes)
-    .values({
+  await db.insert(schema.historico).values({
+    solicitacaoId: solicitacao.id,
+    usuario: sessao.nome,
+    acao: decisao === "aprovado" ? "Aprovada — segue direto para o ADM" : "Retornada ao solicitante para correção",
+    comentario: texto || null,
+  });
+
+  if (decisao === "aprovado") {
+    const adm = ETAPAS_FLUXO[0];
+    await db.insert(schema.etapas).values({
       solicitacaoId: solicitacao.id,
-      aprovadorEmail: sessao.email,
-      aprovadorNome: sessao.nome,
-      decisao,
-      comentario: comentario || null,
+      setor: adm.setor,
+      ordem: adm.ordem,
+      status: "pendente",
+      prazoHorasUteis: adm.prazoHorasUteis,
+      prazoLimite: calcularPrazoLimite(adm.prazoHorasUteis),
     });
-
-  await db.insert(schema.historico)
-    .values({
-      solicitacaoId: solicitacao.id,
-      usuario: sessao.nome,
-      acao: `Decisão de aprovação: ${decisao}`,
-      comentario: comentario || null,
-    });
-
-  if (decisao === "reprovado") {
-    await db.update(schema.solicitacoes)
-      .set({ status: "reprovado", atualizadoEm: new Date().toISOString() })
-      .where(eq(schema.solicitacoes.id, solicitacao.id));
-    return NextResponse.json({ ok: true, statusFinal: "reprovado" });
   }
 
-  // governança obrigatória: precisa de aprovação de Diretoria E Gerente (ADM conta como reforço, não substitui)
-  const decisoes = await db
-    .select()
-    .from(schema.aprovacoes)
-    .where(eq(schema.aprovacoes.solicitacaoId, solicitacao.id));
-
-  const perfilPorEmail = new Map<string, string>();
-  const usuarios = await db.select().from(schema.usuarios);
-  for (const u of usuarios) perfilPorEmail.set(u.email, u.perfil);
-
-  const aprovouDiretoria = decisoes.some(
-    (d) => d.decisao === "aprovado" && perfilPorEmail.get(d.aprovadorEmail) === "diretoria"
-  );
-  const aprovouGerente = decisoes.some(
-    (d) => d.decisao === "aprovado" && ["gerente", "coordenador_fiscal"].includes(perfilPorEmail.get(d.aprovadorEmail) ?? "")
-  );
-
-  if (aprovouDiretoria && aprovouGerente) {
-    await db.update(schema.solicitacoes)
-      .set({ status: "aprovado", etapaAtual: "aguardando_nfd", atualizadoEm: new Date().toISOString() })
-      .where(eq(schema.solicitacoes.id, solicitacao.id));
-    return NextResponse.json({ ok: true, statusFinal: "aprovado" });
-  }
-
-  return NextResponse.json({ ok: true, statusFinal: "aguardando_aprovacao" });
+  return NextResponse.json({ ok: true, statusFinal: novoStatus });
 }

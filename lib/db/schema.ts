@@ -24,7 +24,7 @@ export const solicitacoes = pgTable("solicitacoes", {
   nfOrigem: text("nf_origem").notNull(),
   valor: doublePrecision("valor").notNull(),
   motivo: text("motivo").notNull(),
-  // status: aguardando_aprovacao | aprovado | reprovado | em_andamento | concluido
+  // status: aguardando_aprovacao | aprovado | retornado_solicitante | reprovado (antigo) | em_andamento | concluido
   status: text("status").notNull().default("aguardando_aprovacao"),
   etapaAtual: text("etapa_atual"),
   // aguarda_nfd | validacao_nfd | transportes | recebimento | financeiro | concluido
@@ -38,7 +38,7 @@ export const aprovacoes = pgTable("aprovacoes", {
   solicitacaoId: integer("solicitacao_id").notNull().references(() => solicitacoes.id),
   aprovadorEmail: text("aprovador_email").notNull(),
   aprovadorNome: text("aprovador_nome").notNull(),
-  decisao: text("decisao").notNull(), // aprovado | reprovado
+  decisao: text("decisao").notNull(), // aprovado | retornado (reprovado = antigo)
   comentario: text("comentario"),
   criadoEm: timestamp("criado_em", { mode: "string" }).notNull().default(sql`now()`),
 });
