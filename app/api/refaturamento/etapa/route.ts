@@ -30,12 +30,22 @@ export async function POST(req: NextRequest) {
       logComentario: comentario || null,
       logConcluidoEm: agora,
       logConcluidoPor: sessao.nome,
+      etapaAtual: "recebimento",
+      atualizadoEm: agora,
+    }).where(eq(schema.refaturamentos.id, r.id));
+    await db.insert(schema.refaturamentoHistorico).values({
+      refaturamentoId: r.id, usuario: sessao.nome,
+      acao: `Mercadoria regularizada (${tipoRegularizacao}) — enviado para Recebimento`, comentario: comentario || null,
+    });
+  } else if (r.etapaAtual === "recebimento") {
+    const { comentario } = body;
+    await db.update(schema.refaturamentos).set({
       etapaAtual: "fiscal",
       atualizadoEm: agora,
     }).where(eq(schema.refaturamentos.id, r.id));
     await db.insert(schema.refaturamentoHistorico).values({
       refaturamentoId: r.id, usuario: sessao.nome,
-      acao: `Mercadoria regularizada (${tipoRegularizacao}) — enviado para Fiscal`, comentario: comentario || null,
+      acao: "Recebimento conferido — enviado para Fiscal", comentario: comentario || null,
     });
   } else if (r.etapaAtual === "fiscal") {
     const { chaveNfEntrada, precisaSefaz, protocoloSefaz, chaveNovaNfe, comentario } = body;

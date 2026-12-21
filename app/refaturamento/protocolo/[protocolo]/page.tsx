@@ -16,7 +16,7 @@ type StatusPublico = {
   criadoEm: string;
 };
 
-const ETAPAS_ORDEM = ["logistica", "fiscal", "financeiro", "concluido"];
+const ETAPAS_ORDEM = ["logistica", "recebimento", "fiscal", "financeiro", "concluido"];
 
 export default function StatusProtocoloRefaturamento() {
   const params = useParams<{ protocolo: string }>();

@@ -63,7 +63,7 @@ export default function PaginaRefaturamento() {
           <div className="font-display text-3xl font-bold mb-1">{protocolo}</div>
           <p className="text-sm text-neutral-600 mt-3">
             Guarde este número de protocolo. Ele será usado para consultar o andamento pelas
-            etapas: ADM → Logística → Fiscal → Financeiro.
+            etapas: ADM → Logística → Recebimento → Fiscal → Financeiro.
           </p>
           <div className="flex flex-col gap-2 mt-6">
             <Link href={`/refaturamento/protocolo/${protocolo}`} className="ntk-btn-primary py-2.5 px-4 text-sm text-center">
@@ -104,14 +104,14 @@ export default function PaginaRefaturamento() {
         <div className="ntk-hero mb-5">
           <span className="ntk-hero-pill">Atendimento Nautika</span>
           <h2>Solicite seu refaturamento.</h2>
-          <p>A solicitação passa pela aprovação do ADM e segue por Logística, Fiscal e Financeiro.</p>
+          <p>A solicitação passa pela aprovação do ADM e segue por Logística, Recebimento, Fiscal e Financeiro.</p>
         </div>
 
         <div className="ntk-card p-6 sm:p-8">
           <h1 className="font-display text-2xl font-bold mb-1">Solicitar refaturamento</h1>
           <p className="text-sm text-neutral-600 mb-6">
             Preencha os dados da nota original. A solicitação passa pela aprovação do ADM e
-            depois segue por Logística, Fiscal e Financeiro até a emissão da nova nota.
+            depois segue por Logística, Recebimento, Fiscal e Financeiro até a emissão da nova nota.
           </p>
 
           <form onSubmit={enviar} className="flex flex-col gap-4">

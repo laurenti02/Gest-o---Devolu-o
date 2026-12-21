@@ -8,12 +8,14 @@
 
 export const ETAPA_PERFIL: Record<string, string> = {
   logistica: "logistica",
+  recebimento: "recebimento",
   fiscal: "entrada_nfd",
   financeiro: "financeiro",
 };
 
 export const PERFIL_ETAPA: Record<string, string> = {
   logistica: "logistica",
+  recebimento: "recebimento",
   entrada_nfd: "fiscal",
   validacao_nfd: "fiscal", // mesma equipe fiscal nos dois fluxos
   financeiro: "financeiro",
@@ -21,6 +23,7 @@ export const PERFIL_ETAPA: Record<string, string> = {
 
 export const ETAPA_LABEL: Record<string, string> = {
   logistica: "Logística",
+  recebimento: "Recebimento",
   fiscal: "Fiscal",
   financeiro: "Financeiro",
   concluido: "Concluído",
@@ -38,4 +41,4 @@ export function gerarProtocoloRefaturamento(id: number): string {
 }
 
 // Perfis que enxergam o link/painel de Refaturamento na navegação interna
-export const PERFIS_REFATURAMENTO = ["admin", "logistica", "entrada_nfd", "validacao_nfd", "financeiro"];
+export const PERFIS_REFATURAMENTO = ["admin", "logistica", "recebimento", "entrada_nfd", "validacao_nfd", "financeiro"];

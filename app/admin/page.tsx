@@ -39,7 +39,7 @@ export default async function PainelAdmin() {
         <div className="ntk-card p-4 mb-6 flex items-center justify-between">
           <div>
             <p className="font-display font-bold">Refaturamento</p>
-            <p className="text-xs text-neutral-500">Aprovações e acompanhamento por etapa (Logística → Fiscal → Financeiro)</p>
+            <p className="text-xs text-neutral-500">Aprovações e acompanhamento por etapa (Logística → Recebimento → Fiscal → Financeiro)</p>
           </div>
           <div className="flex gap-2">
             <Link href="/refaturamento/aprovacoes" className="ntk-btn-outline px-3 py-1.5 text-xs">Aprovações</Link>

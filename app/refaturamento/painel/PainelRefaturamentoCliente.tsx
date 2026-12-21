@@ -18,6 +18,7 @@ type Comentario = { usuario: string; acao: string; comentario: string; criadoEm:
 
 const ETAPA_POR_PERFIL: Record<string, string> = {
   logistica: "logistica",
+  recebimento: "recebimento",
   entrada_nfd: "fiscal",
   financeiro: "financeiro",
 };
@@ -155,6 +156,9 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
   const [tipoRegularizacao, setTipoRegularizacao] = useState(item.mercadoriaSaiu === "sim" ? "Recusa registrada" : "Cancelamento");
   const [logComentario, setLogComentario] = useState("");
 
+  // ---- Recebimento ----
+  const [recComentario, setRecComentario] = useState("");
+
   // ---- Fiscal ----
   const [chaveNfEntrada, setChaveNfEntrada] = useState("");
   const [precisaSefaz, setPrecisaSefaz] = useState(false);
@@ -172,6 +176,8 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
       let body: Record<string, unknown> = { id: item.id };
       if (item.etapaAtual === "logistica") {
         body = { ...body, tipoRegularizacao, comentario: logComentario };
+      } else if (item.etapaAtual === "recebimento") {
+        body = { ...body, comentario: recComentario };
       } else if (item.etapaAtual === "fiscal") {
         if (!chaveNfEntrada || !chaveNovaNfe) {
           setErro("Preencha as chaves obrigatórias.");
@@ -209,6 +215,13 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
             <option value="Recusa registrada">Recusa registrada pelo destinatário (mercadoria já enviada)</option>
           </select>
           <textarea className="ntk-input text-sm" placeholder="Comentário (opcional)" value={logComentario} onChange={(e) => setLogComentario(e.target.value)} />
+        </div>
+      )}
+
+      {item.etapaAtual === "recebimento" && (
+        <div className="flex flex-col gap-2 mb-3">
+          <label className="text-sm font-medium">Conferência do recebimento</label>
+          <textarea className="ntk-input text-sm" placeholder="Mercadoria recebida / observações (opcional)" value={recComentario} onChange={(e) => setRecComentario(e.target.value)} />
         </div>
       )}
 
