@@ -34,11 +34,12 @@ const usuarios: Usuario[] = [
   { nome: "Kaline", email: "kaline@gruponautika.com.br", perfil: "financeiro" },
   { nome: "Financeiro Crédito e Cobrança", email: "financeirocreditoecobranca@gruponautika.com.br", perfil: "financeiro" },
   // Refaturamento: ADM (perfil "admin", já existe acima) aprova; Fiscal reaproveita "entrada_nfd" (já existe);
-  // Financeiro reaproveita "financeiro" (já existe); só Logística é conta nova.
+  // Financeiro reaproveita "financeiro" (já existe). Logística atua só na Devolução (etapa Transportes).
+  { nome: "Logística", email: "logistica@gruponautika.com.br", perfil: "logistica" },
 ];
 
 // Pessoas que saíram do processo: o acesso é desativado (não apagamos, para manter o histórico).
-const removidos = ["silvia.baroni@omniteca.io", "logistica@gruponautika.com.br"];
+const removidos = ["silvia.baroni@omniteca.io"];
 
 async function main() {
   const initSql = fs.readFileSync(path.join(process.cwd(), "lib", "db", "init-pg.sql"), "utf-8");
