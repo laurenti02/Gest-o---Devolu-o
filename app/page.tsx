@@ -50,7 +50,7 @@ export default function PaginaInicial() {
       return;
     }
     if (!arquivoNf) {
-      setErro("Anexe a NF de devolução (PDF, XML ou imagem) no início do formulário.");
+      setErro("Anexe a NF de devolução (PDF, XML ou imagem) no final do formulário.");
       return;
     }
     setEnviando(true);
@@ -153,22 +153,6 @@ export default function PaginaInicial() {
           </p>
 
           <form onSubmit={enviar} className="flex flex-col gap-4">
-            <div>
-              <label className="text-sm font-medium block mb-1">
-                NF de devolução (PDF, XML ou imagem) <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
-              </label>
-              <input
-                key={inputKey}
-                type="file"
-                accept=".pdf,.xml,.png,.jpg,.jpeg"
-                className="ntk-input"
-                onChange={(e) => {
-                  setArquivoNf(e.target.files?.[0] || null);
-                  setErro(null);
-                }}
-              />
-              <p className="text-xs text-neutral-500 mt-1">Anexe a nota logo aqui, junto com a solicitação. Tamanho máximo: 15 MB.</p>
-            </div>
             <Campo label="Nome da empresa" valor={campos.empresa} onChange={(v) => atualizar("empresa", v)} />
             <Campo label="CNPJ" valor={campos.cnpj} onChange={(v) => atualizar("cnpj", v)} placeholder="00.000.000/0000-00" />
             <Campo label="Nome do solicitante" valor={campos.nomeSolicitante} onChange={(v) => atualizar("nomeSolicitante", v)} />
@@ -228,6 +212,22 @@ export default function PaginaInicial() {
               </div>
             </fieldset>
 
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                NF de devolução (PDF, XML ou imagem) <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <input
+                key={inputKey}
+                type="file"
+                accept=".pdf,.xml,.png,.jpg,.jpeg"
+                className="ntk-input"
+                onChange={(e) => {
+                  setArquivoNf(e.target.files?.[0] || null);
+                  setErro(null);
+                }}
+              />
+              <p className="text-xs text-neutral-500 mt-1">Anexe a nota aqui, junto com a solicitação. Tamanho máximo: 15 MB.</p>
+            </div>
             {erro && (
               <div
                 className="text-sm px-3 py-2 rounded"
