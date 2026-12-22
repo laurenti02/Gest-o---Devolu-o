@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/perfis";
+import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_VER_APROVACOES, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/perfis";
 import { PERFIS_REFATURAMENTO } from "@/lib/refaturamento-fluxo";
 import { SETOR_LABEL } from "@/lib/fluxo";
 
@@ -44,8 +44,10 @@ export function ShellInterno({
   const links: { href: string; label: string }[] = [];
   if (PERFIS_ADM.includes(perfil)) links.push({ href: "/admin", label: "Painel ADM" });
   if (PERFIS_ADM.includes(perfil)) links.push({ href: "/admin/planner-senhas", label: "Senhas do Planner" });
-  if (PERFIS_APROVACAO.includes(perfil)) {
+  if (PERFIS_VER_APROVACOES.includes(perfil)) {
     links.push({ href: "/aprovacoes", label: "Devolução · Aprovações" });
+  }
+  if (PERFIS_APROVACAO.includes(perfil)) {
     links.push({ href: "/relatorio", label: "Devolução · Relatório" });
   }
   if (PERFIS_SETOR.includes(perfil) || PERFIS_ADM.includes(perfil)) {

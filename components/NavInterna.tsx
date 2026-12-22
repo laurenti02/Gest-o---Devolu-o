@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/perfis";
+import { PERFIS_ADM, PERFIS_APROVACAO, PERFIS_VER_APROVACOES, PERFIS_SETOR, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/perfis";
 import { PERFIS_REFATURAMENTO } from "@/lib/refaturamento-fluxo";
 
 export function NavInterna({ perfil }: { perfil: string }) {
@@ -13,8 +13,10 @@ export function NavInterna({ perfil }: { perfil: string }) {
     links.push({ href: "/admin", label: "Painel ADM" });
     links.push({ href: "/admin/planner-senhas", label: "Senhas do Planner" });
   }
-  if (PERFIS_APROVACAO.includes(perfil)) {
+  if (PERFIS_VER_APROVACOES.includes(perfil)) {
     links.push({ href: "/aprovacoes", label: "Devolução · Aprovações" });
+  }
+  if (PERFIS_APROVACAO.includes(perfil)) {
     links.push({ href: "/relatorio", label: "Devolução · Relatório" });
   }
   if (PERFIS_SETOR.includes(perfil) || PERFIS_ADM.includes(perfil)) {

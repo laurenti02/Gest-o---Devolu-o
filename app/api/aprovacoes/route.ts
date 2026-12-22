@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq, and } from "drizzle-orm";
-import { getSessao, PERFIS_APROVACAO, PERFIS_DECISORES } from "@/lib/auth";
+import { getSessao, PERFIS_VER_APROVACOES, PERFIS_DECISORES } from "@/lib/auth";
 import { ETAPAS_FLUXO, calcularPrazoLimite } from "@/lib/fluxo";
 
 export async function GET() {
   const sessao = await getSessao();
-  if (!sessao || !PERFIS_APROVACAO.includes(sessao.perfil)) {
+  if (!sessao || !PERFIS_VER_APROVACOES.includes(sessao.perfil)) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
 
@@ -31,7 +31,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const sessao = await getSessao();
   if (!sessao || !PERFIS_DECISORES.includes(sessao.perfil)) {
-    return NextResponse.json({ erro: "Somente ADM, Diretoria ou Gerência podem decidir." }, { status: 401 });
+    return NextResponse.json({ erro: "Seu perfil não pode decidir." }, { status: 401 });
   }
 
   const { solicitacaoId, decisao, comentario } = await req.json();

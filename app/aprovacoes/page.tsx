@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessao, PERFIS_APROVACAO, PERFIS_DECISORES } from "@/lib/auth";
+import { getSessao, PERFIS_VER_APROVACOES, PERFIS_DECISORES } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { ShellInterno } from "@/components/ShellInterno";
@@ -8,7 +8,7 @@ import { ListaAprovacoes } from "./ListaAprovacoes";
 export default async function PaginaAprovacoes() {
   const sessao = await getSessao();
   if (!sessao) redirect("/login?redirect=/aprovacoes");
-  if (!PERFIS_APROVACAO.includes(sessao.perfil)) redirect("/admin");
+  if (!PERFIS_VER_APROVACOES.includes(sessao.perfil)) redirect("/admin");
 
   const pendentes = await db
     .select()
@@ -35,7 +35,7 @@ export default async function PaginaAprovacoes() {
       <div className="ntk-view">
         <h1 className="font-display text-2xl font-bold mb-1">Fila de aprovações</h1>
         <p className="text-sm text-neutral-600 mb-6">
-          Basta a decisão de um responsável (ADM, Diretoria ou Gerência): aprovando, a solicitação segue direto para o ADM; se faltar algo, retorne ao solicitante.
+          Basta a decisão de um responsável (qualquer setor, Diretoria ou Gerência): aprovando, a solicitação segue direto para o ADM; se faltar algo, retorne ao solicitante.
         </p>
         <ListaAprovacoes solicitacoesIniciais={comDecisoes} emailUsuario={sessao.email} podeDecidir={PERFIS_DECISORES.includes(sessao.perfil)} />
       </div>
