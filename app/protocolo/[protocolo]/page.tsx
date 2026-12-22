@@ -14,6 +14,7 @@ type StatusProtocolo = {
   statusLabel: string;
   criadoEm: string;
   etapaAtual: string | null;
+  etapaDesde: string;
   nfJaAnexada: boolean;
   retornada: boolean;
   motivoRetorno: string | null;
@@ -139,6 +140,10 @@ export default function PaginaProtocolo() {
                   <>
                     <dt className="text-neutral-500">Etapa atual</dt>
                     <dd className="text-right font-semibold" style={{ color: "var(--ntk-laranja-forte)" }}>{dados.etapaAtual}</dd>
+                    <dt className="text-neutral-500">Nesta etapa desde</dt>
+                    <dd className="text-right font-medium">
+                      {new Date(dados.etapaDesde).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}
+                    </dd>
                   </>
                 )}
                 <dt className="text-neutral-500">Registrado em</dt>

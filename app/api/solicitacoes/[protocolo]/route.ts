@@ -64,6 +64,7 @@ export async function GET(
             : solicitacao.status === "retornado_solicitante"
               ? "Aguardando correção do solicitante"
               : (SETOR_LABEL[solicitacao.etapaAtual ?? ""] ?? null),
+    etapaDesde: new Date(solicitacao.atualizadoEm.replace(" ", "T").replace(/Z?$/, "Z")).toISOString(),
     nfJaAnexada: Boolean(anexo),
     retornada,
     motivoRetorno,
