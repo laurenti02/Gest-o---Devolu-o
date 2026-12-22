@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { gerarProtocoloRefaturamento, PERFIL_ETAPA } from "@/lib/refaturamento-fluxo";
+import { MOTIVOS_REFATURAMENTO } from "@/lib/motivos";
 import { validarArquivoNf } from "@/lib/anexoNf";
 import { salvarAnexoRefat } from "@/lib/anexoRefat";
 import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
@@ -15,14 +16,17 @@ export async function POST(req: NextRequest) {
     const arquivo = form.get("arquivo");
     const {
       solicitante, setorSolicitante, clienteOriginal, cnpjOriginal,
-      notaFiscalOriginal, valor, mercadoriaSaiu, novoDestinatario, novoCnpj, motivo,
+      notaFiscalOriginal, valor, mercadoriaSaiu, novoDestinatario, novoCnpj, motivo, descricaoMotivo,
     } = body;
 
-    const obrigatorios = { solicitante, setorSolicitante, clienteOriginal, cnpjOriginal, notaFiscalOriginal, valor, mercadoriaSaiu, motivo };
+    const obrigatorios = { solicitante, setorSolicitante, clienteOriginal, cnpjOriginal, notaFiscalOriginal, valor, mercadoriaSaiu, motivo, descricaoMotivo };
     for (const [campo, v] of Object.entries(obrigatorios)) {
       if (v === undefined || v === null || String(v).trim() === "") {
         return NextResponse.json({ erro: `Campo obrigatório não preenchido: ${campo}` }, { status: 400 });
       }
+    }
+    if (!(MOTIVOS_REFATURAMENTO as readonly string[]).includes(String(motivo).trim())) {
+      return NextResponse.json({ erro: "Motivo inválido." }, { status: 400 });
     }
     if (!["sim", "nao"].includes(mercadoriaSaiu)) {
       return NextResponse.json({ erro: "Valor inválido para 'mercadoria já saiu'." }, { status: 400 });
@@ -49,6 +53,7 @@ export async function POST(req: NextRequest) {
       novoDestinatario: novoDestinatario ? String(novoDestinatario).trim() : null,
       novoCnpj: novoCnpj ? String(novoCnpj).trim() : null,
       motivo: String(motivo).trim(),
+      descricaoMotivo: String(descricaoMotivo).trim(),
       status: "aguardando_aprovacao",
     }).returning({ id: schema.refaturamentos.id });
 

@@ -1,8 +1,6 @@
 import { db, schema } from "@/lib/db";
 import { eq, inArray, sql } from "drizzle-orm";
-import { put } from "@vercel/blob";
-import fs from "fs";
-import path from "path";
+import { salvarArquivo } from "@/lib/arquivos";
 
 // A tabela é criada sozinha no primeiro uso (não depende de rodar o seed)
 let tabelaPronta = false;
@@ -25,16 +23,7 @@ export async function salvarAnexoRefat(refaturamentoId: number, protocolo: strin
   const bytes = Buffer.from(await arquivo.arrayBuffer());
   const nomeArquivo = `${protocolo}-origem-${Date.now()}.${extensao}`;
 
-  let caminho: string;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`uploads/${nomeArquivo}`, bytes, { access: "public" });
-    caminho = blob.url;
-  } else {
-    const dir = path.join(process.cwd(), "public", "uploads");
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, nomeArquivo), bytes);
-    caminho = `/uploads/${nomeArquivo}`;
-  }
+  const caminho = await salvarArquivo(nomeArquivo, bytes);
 
   await db.delete(schema.refatAnexos).where(eq(schema.refatAnexos.refaturamentoId, refaturamentoId));
   await db.insert(schema.refatAnexos).values({ refaturamentoId, arquivoNome: arquivo.name, arquivoPath: caminho });

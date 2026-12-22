@@ -12,7 +12,9 @@ type Etapa = {
   prazoLimite: string | null;
   atrasado: boolean;
   solicitacaoId: number;
-  solicitacao: { protocolo: string; empresa: string; valor: number } | undefined;
+  solicitacao:
+    | { protocolo: string; empresa: string; valor: number; motivo?: string; descricaoMotivo?: string | null; tipoFrete?: string | null; localMercadoria?: string | null }
+    | undefined;
 };
 
 type Comentario = { usuario: string; acao: string; comentario: string; criadoEm: string };
@@ -56,6 +58,31 @@ export function PainelSetorCliente({
           ],
         }));
         setComentarios((c) => ({ ...c, [e.id]: "" }));
+      }
+    } finally {
+      setProcessando(null);
+    }
+  }
+
+  async function retornar(e: Etapa) {
+    const texto = (comentarios[e.id] || "").trim();
+    if (!texto) {
+      alert("Escreva no campo de comentário o que o solicitante precisa corrigir e clique de novo.");
+      return;
+    }
+    if (!confirm("Retornar esta solicitação ao solicitante para correção?")) return;
+    setProcessando(e.id);
+    try {
+      const resp = await fetch("/api/etapas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ etapaId: e.id, acao: "retornar", comentario: texto }),
+      });
+      if (resp.ok) {
+        setEtapas((lista) => lista.filter((x) => x.id !== e.id));
+      } else {
+        const j = await resp.json().catch(() => ({}));
+        alert(j.erro || "Não foi possível retornar.");
       }
     } finally {
       setProcessando(null);
@@ -116,6 +143,14 @@ export function PainelSetorCliente({
                   </div>
                   <p className="text-sm font-medium">{e.solicitacao?.empresa}</p>
                   <p className="text-xs text-neutral-500 mb-2">{SETOR_LABEL[e.setor] ?? e.setor}</p>
+                  {e.solicitacao && (e.solicitacao.motivo || e.solicitacao.tipoFrete || e.solicitacao.localMercadoria) && (
+                    <div className="text-xs mb-2 rounded border p-2" style={{ borderColor: "var(--ntk-borda)" }}>
+                      {e.solicitacao.motivo && <p><span className="font-semibold">Motivo:</span> {e.solicitacao.motivo}</p>}
+                      {e.solicitacao.descricaoMotivo && <p className="text-neutral-600">{e.solicitacao.descricaoMotivo}</p>}
+                      {e.solicitacao.tipoFrete && <p><span className="font-semibold">Frete:</span> {e.solicitacao.tipoFrete}</p>}
+                      {e.solicitacao.localMercadoria && <p><span className="font-semibold">Mercadoria:</span> {e.solicitacao.localMercadoria}</p>}
+                    </div>
+                  )}
                   {anexos[e.solicitacaoId] && (
                     <a
                       href={anexos[e.solicitacaoId].arquivoPath}
@@ -170,6 +205,14 @@ export function PainelSetorCliente({
                             Iniciar
                           </button>
                         )}
+                        <button
+                          disabled={processando === e.id}
+                          onClick={() => retornar(e)}
+                          className="ntk-btn-outline px-3 py-1.5 text-xs"
+                          style={{ borderColor: "var(--ntk-vermelho)", color: "var(--ntk-vermelho)" }}
+                        >
+                          Retornar ao solicitante
+                        </button>
                         <button
                           disabled={processando === e.id}
                           onClick={() => atualizar(e.id, "concluido")}

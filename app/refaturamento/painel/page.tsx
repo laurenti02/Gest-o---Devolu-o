@@ -68,11 +68,12 @@ export default async function PainelRefaturamento() {
             Acompanhamento completo do refaturamento: Aprovação ADM → Recebimento → Fiscal → Financeiro.
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
             <Indicador rotulo="Total" valor={visiveis.length} />
             <Indicador rotulo="Aguardando aprovação" valor={aguardando.length} cor="var(--ntk-laranja-forte)" />
             <Indicador rotulo="Em andamento" valor={emAndamento.length} cor="var(--ntk-azul)" />
             <Indicador rotulo="Concluídos" valor={concluidos.length} cor="var(--ntk-verde)" />
+            <Indicador rotulo="Retornadas" valor={visiveis.filter((r) => r.status === "retornado_solicitante").length} cor="var(--ntk-vermelho)" />
           </div>
 
           {isAdmin && (

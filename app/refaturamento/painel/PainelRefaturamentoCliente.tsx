@@ -10,6 +10,8 @@ type Item = {
   notaFiscalOriginal: string;
   valor: number;
   mercadoriaSaiu: string;
+  motivo?: string;
+  descricaoMotivo?: string | null;
   etapaAtual: string;
   criadoEm: string;
 };
@@ -19,6 +21,7 @@ type Comentario = { usuario: string; acao: string; comentario: string; criadoEm:
 const ETAPA_POR_PERFIL: Record<string, string> = {
   recebimento: "recebimento",
   entrada_nfd: "fiscal",
+  validacao_nfd: "fiscal",
   financeiro: "financeiro",
 };
 
@@ -104,6 +107,12 @@ export function PainelRefaturamentoCliente({
             <dt className="text-neutral-500">Valor</dt>
             <dd className="text-right">{item.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd>
           </dl>
+          {item.motivo && (
+            <div className="text-sm border-t pt-2 mb-3" style={{ borderColor: "var(--ntk-borda)" }}>
+              <p className="font-medium">{item.motivo}</p>
+              {item.descricaoMotivo && <p className="text-neutral-600 mt-1">{item.descricaoMotivo}</p>}
+            </div>
+          )}
 
           {(historico[item.id] || []).length > 0 && (
             <div className="mb-3 rounded border p-2 text-xs" style={{ borderColor: "var(--ntk-borda)", background: "#f8fafc" }}>
@@ -177,6 +186,34 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
 
   // ---- Financeiro ----
   const [finComentario, setFinComentario] = useState("");
+
+  async function retornar() {
+    const texto = (
+      item.etapaAtual === "fiscal" ? fiscalComentario : item.etapaAtual === "financeiro" ? finComentario : logComentario
+    ).trim();
+    if (!texto) {
+      setErro("Escreva no campo de comentário o que o solicitante precisa corrigir e clique em \"Retornar ao solicitante\".");
+      return;
+    }
+    if (!confirm("Retornar esta solicitação ao solicitante para correção?")) return;
+    setErro(null);
+    setEnviando(true);
+    try {
+      const resp = await fetch("/api/refaturamento/etapa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, acao: "retornar", comentario: texto }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) {
+        setErro(json.erro || "Não foi possível retornar.");
+        return;
+      }
+      onConcluido();
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   async function concluir() {
     setErro(null);
@@ -254,6 +291,14 @@ function FormularioEtapa({ item, onConcluido, onCancelar }: { item: Item; onConc
       <div className="flex gap-2">
         <button disabled={enviando} onClick={concluir} className="ntk-btn-primary px-4 py-2 text-sm">
           {enviando ? "Salvando..." : "Concluir etapa"}
+        </button>
+        <button
+          disabled={enviando}
+          onClick={retornar}
+          className="ntk-btn-outline px-4 py-2 text-sm"
+          style={{ borderColor: "var(--ntk-vermelho)", color: "var(--ntk-vermelho)" }}
+        >
+          Retornar ao solicitante
         </button>
         <button onClick={onCancelar} className="ntk-btn-outline px-4 py-2 text-sm">Cancelar</button>
       </div>

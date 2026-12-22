@@ -30,6 +30,7 @@ export const ETAPA_LABEL: Record<string, string> = {
 export const STATUS_LABEL: Record<string, string> = {
   aguardando_aprovacao: "Aguardando aprovação",
   aprovado: "Aprovado",
+  retornado_solicitante: "Retornada ao solicitante",
   reprovado: "Reprovado",
 };
 

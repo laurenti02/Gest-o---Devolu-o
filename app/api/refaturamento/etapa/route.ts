@@ -23,6 +23,22 @@ export async function POST(req: NextRequest) {
 
   const agora = new Date().toISOString();
 
+  // Retornar ao solicitante: ele corrige no mesmo protocolo e a solicitação volta para esta etapa
+  if (body.acao === "retornar") {
+    const texto = String(body.comentario ?? "").trim();
+    if (!texto) return NextResponse.json({ erro: "Explique o que o solicitante precisa corrigir." }, { status: 400 });
+    await db.update(schema.refaturamentos).set({
+      status: "retornado_solicitante",
+      etapaRetorno: etapaReal,
+      atualizadoEm: agora,
+    }).where(eq(schema.refaturamentos.id, r.id));
+    await db.insert(schema.refaturamentoHistorico).values({
+      refaturamentoId: r.id, usuario: sessao.nome,
+      acao: `Retornada ao solicitante — ${etapaReal}`, comentario: texto,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
   // Etapas antigas "logistica" (já em andamento) passam a ser tratadas como Recebimento
   if (r.etapaAtual === "logistica" || r.etapaAtual === "recebimento") {
     const { tipoRegularizacao, comentario } = body;

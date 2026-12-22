@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { MarcaNTK } from "@/components/MarcaNTK";
+import { MOTIVOS_DEVOLUCAO, FRETES, LOCAIS_MERCADORIA } from "@/lib/motivos";
 
 type StatusProtocolo = {
   protocolo: string;
@@ -15,6 +16,7 @@ type StatusProtocolo = {
   nfJaAnexada: boolean;
   retornada: boolean;
   motivoRetorno: string | null;
+  retornoSetor: string | null;
   dadosParaCorrecao: Record<string, string> | null;
 };
 
@@ -160,7 +162,7 @@ export default function PaginaProtocolo() {
               {dados.retornada && dados.dadosParaCorrecao && (
                 <form onSubmit={reenviar} className="mt-5 flex flex-col gap-3">
                   <div className="text-sm px-3 py-3 rounded" style={{ background: "var(--ntk-warn-bg, #fce3d2)", color: "var(--ntk-laranja-forte)" }}>
-                    <p className="font-semibold mb-1">Solicitação retornada para correção</p>
+                    <p className="font-semibold mb-1">Solicitação retornada para correção{dados.retornoSetor ? ` (${dados.retornoSetor})` : ""}</p>
                     <p style={{ color: "var(--ntk-preto)" }}>{dados.motivoRetorno || "Revise os dados e a NF e reenvie."}</p>
                   </div>
 
@@ -171,7 +173,6 @@ export default function PaginaProtocolo() {
                     ["responsavelRegional", "Responsável regional"],
                     ["nfOrigem", "NF de origem"],
                     ["valor", "Valor da nota de devolução (R$)"],
-                    ["motivo", "Motivo da devolução"],
                   ].map(([campo, rotulo]) => (
                     <div key={campo}>
                       <label className="text-sm font-medium block mb-1">{rotulo}</label>
@@ -185,6 +186,38 @@ export default function PaginaProtocolo() {
                   ))}
 
                   <div>
+                    <label className="text-sm font-medium block mb-1">Tipo de frete</label>
+                    <div className="flex gap-3">
+                      {FRETES.map((f) => (
+                        <label key={f} className="flex items-center gap-2 text-sm cursor-pointer">
+                          <input type="radio" name="tipoFrete" checked={edicao.tipoFrete === f} onChange={() => setEdicao((d) => ({ ...d, tipoFrete: f }))} /> {f}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium block mb-1">Onde está a mercadoria?</label>
+                    <div className="flex gap-3 flex-wrap">
+                      {LOCAIS_MERCADORIA.map((l) => (
+                        <label key={l} className="flex items-center gap-2 text-sm cursor-pointer">
+                          <input type="radio" name="localMercadoria" checked={edicao.localMercadoria === l} onChange={() => setEdicao((d) => ({ ...d, localMercadoria: l }))} /> {l}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium block mb-1">Motivo da devolução</label>
+                    <select className="ntk-input" value={edicao.motivo ?? ""} onChange={(e) => setEdicao((d) => ({ ...d, motivo: e.target.value }))} required>
+                      <option value="">Selecione</option>
+                      {MOTIVOS_DEVOLUCAO.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium block mb-1">Descrição do Motivo</label>
+                    <textarea className="ntk-input" rows={3} value={edicao.descricaoMotivo ?? ""} onChange={(e) => setEdicao((d) => ({ ...d, descricaoMotivo: e.target.value }))} required />
+                  </div>
+
+                  <div>
                     <label className="text-sm font-medium block mb-1">Trocar a NF de devolução (opcional)</label>
                     <input
                       type="file"
@@ -196,7 +229,7 @@ export default function PaginaProtocolo() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium block mb-1">Mensagem para o aprovador (opcional)</label>
+                    <label className="text-sm font-medium block mb-1">Mensagem para quem vai analisar (opcional)</label>
                     <textarea className="ntk-input" value={observacao} onChange={(e) => setObservacao(e.target.value)} />
                   </div>
 
@@ -212,7 +245,7 @@ export default function PaginaProtocolo() {
                     </p>
                   )}
                   <button type="submit" disabled={enviando} className="ntk-btn-primary py-3 text-sm">
-                    {enviando ? "Enviando..." : "Reenviar para aprovação"}
+                    {enviando ? "Enviando..." : dados.retornoSetor ? `Reenviar para ${dados.retornoSetor}` : "Reenviar para aprovação"}
                   </button>
                 </form>
               )}

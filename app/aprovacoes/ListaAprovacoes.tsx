@@ -13,6 +13,9 @@ type Solicitacao = {
   nfOrigem: string;
   valor: number;
   motivo: string;
+  descricaoMotivo?: string | null;
+  tipoFrete?: string | null;
+  localMercadoria?: string | null;
   criadoEm: string;
   decisoes: Decisao[];
   anexo: { arquivoNome: string; arquivoPath: string; inconsistencias: string[] } | null;
@@ -82,10 +85,13 @@ export function ListaAprovacoes({
               <dd className="text-right">{s.responsavelRegional}</dd>
               <dt className="text-neutral-500">NF de origem</dt>
               <dd className="text-right">{s.nfOrigem}</dd>
+              {s.tipoFrete && (<><dt className="text-neutral-500">Tipo de frete</dt><dd className="text-right">{s.tipoFrete}</dd></>)}
+              {s.localMercadoria && (<><dt className="text-neutral-500">Mercadoria</dt><dd className="text-right">{s.localMercadoria}</dd></>)}
             </dl>
-            <p className="text-sm text-neutral-700 border-t pt-2 mb-3" style={{ borderColor: "var(--ntk-borda)" }}>
-              {s.motivo}
-            </p>
+            <div className="text-sm text-neutral-700 border-t pt-2 mb-3" style={{ borderColor: "var(--ntk-borda)" }}>
+              <p className="font-medium">{s.motivo}</p>
+              {s.descricaoMotivo && <p className="text-neutral-600 mt-1">{s.descricaoMotivo}</p>}
+            </div>
 
             <div className="mb-3 text-sm">
               {s.anexo ? (

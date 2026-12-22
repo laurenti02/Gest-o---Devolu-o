@@ -24,6 +24,10 @@ export const solicitacoes = pgTable("solicitacoes", {
   nfOrigem: text("nf_origem").notNull(),
   valor: doublePrecision("valor").notNull(),
   motivo: text("motivo").notNull(),
+  descricaoMotivo: text("descricao_motivo"),
+  tipoFrete: text("tipo_frete"), // CIF | FOB
+  localMercadoria: text("local_mercadoria"), // No cliente | Na NAUTIKA
+  etapaRetorno: text("etapa_retorno"), // setor que devolveu ao solicitante (null = devolvida na aprovação)
   // status: aguardando_aprovacao | aprovado | retornado_solicitante | reprovado (antigo) | em_andamento | concluido
   status: text("status").notNull().default("aguardando_aprovacao"),
   etapaAtual: text("etapa_atual"),
@@ -106,8 +110,10 @@ export const refaturamentos = pgTable("refat_solicitacoes", {
   novoDestinatario: text("novo_destinatario"),
   novoCnpj: text("novo_cnpj"),
   motivo: text("motivo").notNull(),
+  descricaoMotivo: text("descricao_motivo"),
+  etapaRetorno: text("etapa_retorno"), // etapa que devolveu ao solicitante (null = devolvida pelo ADM na aprovação)
 
-  // status: aguardando_aprovacao | aprovado | reprovado
+  // status: aguardando_aprovacao | aprovado | retornado_solicitante | reprovado (antigo)
   status: text("status").notNull().default("aguardando_aprovacao"),
   // etapaAtual: logistica | fiscal | financeiro | concluido (null enquanto pendente)
   etapaAtual: text("etapa_atual"),

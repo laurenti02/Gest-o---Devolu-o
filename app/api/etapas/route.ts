@@ -50,7 +50,8 @@ export async function POST(req: NextRequest) {
 
   const { etapaId, status, comentario, acao } = await req.json();
   const soComentar = acao === "comentar";
-  if (!soComentar && !["em_andamento", "concluido", "bloqueado"].includes(status)) {
+  const retornar = acao === "retornar";
+  if (!soComentar && !retornar && !["em_andamento", "concluido", "bloqueado"].includes(status)) {
     return NextResponse.json({ erro: "Status inválido." }, { status: 400 });
   }
   if (soComentar && !String(comentario ?? "").trim()) {
@@ -64,6 +65,27 @@ export async function POST(req: NextRequest) {
 
   if (!PERFIS_ADM.includes(sessao.perfil) && setorDoPerfil(sessao.perfil) !== etapa.setor) {
     return NextResponse.json({ erro: "Você não tem acesso a esta etapa." }, { status: 403 });
+  }
+
+  // Retornar ao solicitante: ele corrige no mesmo protocolo e a solicitação volta para este setor
+  if (retornar) {
+    const texto = String(comentario ?? "").trim();
+    if (!texto) return NextResponse.json({ erro: "Explique o que o solicitante precisa corrigir." }, { status: 400 });
+    if (etapa.status === "concluido" || etapa.status === "bloqueado") {
+      return NextResponse.json({ erro: "Esta etapa não pode ser retornada." }, { status: 409 });
+    }
+    await db.update(schema.etapas).set({ status: "bloqueado", comentario: texto, responsavel: sessao.nome }).where(eq(schema.etapas.id, etapa.id));
+    await db
+      .update(schema.solicitacoes)
+      .set({ status: "retornado_solicitante", etapaRetorno: etapa.setor, atualizadoEm: new Date().toISOString() })
+      .where(eq(schema.solicitacoes.id, etapa.solicitacaoId));
+    await db.insert(schema.historico).values({
+      solicitacaoId: etapa.solicitacaoId,
+      usuario: sessao.nome,
+      acao: `Retornada ao solicitante — ${SETOR_LABEL[etapa.setor] ?? etapa.setor}`,
+      comentario: texto,
+    });
+    return NextResponse.json({ ok: true });
   }
 
   // Só registrar um comentário, sem mudar a etapa

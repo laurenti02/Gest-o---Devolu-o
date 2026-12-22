@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
-import { eq } from "drizzle-orm";
-import { STATUS_LABEL } from "@/lib/fluxo";
+import { eq, desc, and, like } from "drizzle-orm";
+import { STATUS_LABEL, SETOR_LABEL } from "@/lib/fluxo";
 
 export async function GET(
   _req: NextRequest,
@@ -29,7 +29,18 @@ export async function GET(
 
   const retornada = solicitacao.status === "retornado_solicitante";
   let motivoRetorno: string | null = null;
-  if (retornada) {
+  if (retornada && solicitacao.etapaRetorno) {
+    // devolvida por um setor: o motivo está no histórico
+    const h = (
+      await db
+        .select()
+        .from(schema.historico)
+        .where(and(eq(schema.historico.solicitacaoId, solicitacao.id), like(schema.historico.acao, "Retornada ao solicitante%")))
+        .orderBy(desc(schema.historico.id))
+        .limit(1)
+    )[0];
+    motivoRetorno = h?.comentario ?? null;
+  } else if (retornada) {
     const decisoes = await db.select().from(schema.aprovacoes).where(eq(schema.aprovacoes.solicitacaoId, solicitacao.id));
     motivoRetorno = decisoes.filter((d) => d.decisao === "retornado").slice(-1)[0]?.comentario ?? null;
   }
@@ -46,6 +57,7 @@ export async function GET(
     nfJaAnexada: Boolean(anexo),
     retornada,
     motivoRetorno,
+    retornoSetor: retornada && solicitacao.etapaRetorno ? (SETOR_LABEL[solicitacao.etapaRetorno] ?? solicitacao.etapaRetorno) : null,
     dadosParaCorrecao: retornada
       ? {
           empresa: solicitacao.empresa,
@@ -55,6 +67,9 @@ export async function GET(
           nfOrigem: solicitacao.nfOrigem,
           valor: String(solicitacao.valor),
           motivo: solicitacao.motivo,
+          descricaoMotivo: solicitacao.descricaoMotivo ?? "",
+          tipoFrete: solicitacao.tipoFrete ?? "",
+          localMercadoria: solicitacao.localMercadoria ?? "",
         }
       : null,
   });

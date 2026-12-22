@@ -1,11 +1,10 @@
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { lerXmlNfe, lerTextoPdf, resultadoManual } from "@/lib/leituraNf";
-import { put } from "@vercel/blob";
-import fs from "fs";
-import path from "path";
+import { salvarArquivo } from "@/lib/arquivos";
 
-export const TAMANHO_MAX_MB = 15;
+// A Vercel recusa envios acima de ~4,5 MB, então o limite fica em 4 MB
+export const TAMANHO_MAX_MB = 4;
 
 const FORMATOS: Record<string, "pdf" | "xml" | "imagem"> = {
   pdf: "pdf",
@@ -35,17 +34,7 @@ export async function salvarAnexoNf(
   const bytes = Buffer.from(await arquivo.arrayBuffer());
   const nomeArquivo = `${solicitacao.protocolo}-${Date.now()}.${extensao}`;
 
-  // Em produção (Vercel) usa o Vercel Blob; em dev local grava em public/uploads
-  let caminhoAnexo: string;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`uploads/${nomeArquivo}`, bytes, { access: "public" });
-    caminhoAnexo = blob.url;
-  } else {
-    const dir = path.join(process.cwd(), "public", "uploads");
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, nomeArquivo), bytes);
-    caminhoAnexo = `/uploads/${nomeArquivo}`;
-  }
+  const caminhoAnexo = await salvarArquivo(nomeArquivo, bytes);
 
   let leitura;
   if (formato === "xml") {

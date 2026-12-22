@@ -3,6 +3,9 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { MarcaNTK } from "@/components/MarcaNTK";
+import { MOTIVOS_DEVOLUCAO, FRETES, LOCAIS_MERCADORIA } from "@/lib/motivos";
+
+const TAMANHO_MAX_MB = 4;
 
 const CAMPOS_INICIAIS = {
   empresa: "",
@@ -12,24 +15,13 @@ const CAMPOS_INICIAIS = {
   nfOrigem: "",
   valor: "",
   motivo: "",
+  descricaoMotivo: "",
+  tipoFrete: "",
+  localMercadoria: "",
 };
-
-const MOTIVOS = [
-  "Acordo Comercial",
-  "Arrependimento",
-  "Envio Incorreto",
-  "Faturamento Incorreto - Fiscal",
-  "Item Faltante",
-  "Pedido Incorreto",
-  "Produto Avariado",
-  "Refaturamento - Dados Cadastrais Incorretos",
-  "Retorno Transportadora - Falha na entrega",
-];
 
 export default function PaginaInicial() {
   const [campos, setCampos] = useState(CAMPOS_INICIAIS);
-  const [motivoOutro, setMotivoOutro] = useState(false);
-  const [motivoOutroTexto, setMotivoOutroTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [protocolo, setProtocolo] = useState<string | null>(null);
@@ -42,15 +34,16 @@ export default function PaginaInicial() {
     setErro(null);
   }
 
+  const arquivoGrande = !!arquivoNf && arquivoNf.size > TAMANHO_MAX_MB * 1024 * 1024;
+  // O envio só é liberado com TUDO preenchido
+  const completo =
+    Object.values(campos).every((v) => v.trim() !== "") && !!arquivoNf && !arquivoGrande;
+
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro(null);
-    if (!campos.motivo.trim()) {
-      setErro("Escolha o motivo da devolução.");
-      return;
-    }
-    if (!arquivoNf) {
-      setErro("Anexe a NF de devolução (PDF, XML ou imagem) no final do formulário.");
+    if (!completo || !arquivoNf) {
+      setErro("Preencha todas as informações e anexe a NF de devolução.");
       return;
     }
     setEnviando(true);
@@ -68,8 +61,6 @@ export default function PaginaInicial() {
       setCampos(CAMPOS_INICIAIS);
       setArquivoNf(null);
       setInputKey((k) => k + 1);
-      setMotivoOutro(false);
-      setMotivoOutroTexto("");
     } catch {
       setErro("Falha de conexão. Verifique sua internet e tente novamente.");
     } finally {
@@ -164,53 +155,60 @@ export default function PaginaInicial() {
               onChange={(v) => atualizar("valor", v)}
               tipo="number"
             />
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                Tipo de frete <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <div className="flex gap-3">
+                {FRETES.map((f) => (
+                  <label key={f} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="tipoFrete" checked={campos.tipoFrete === f} onChange={() => atualizar("tipoFrete", f)} />
+                    {f}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                Onde está a mercadoria? <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <div className="flex gap-3 flex-wrap">
+                {LOCAIS_MERCADORIA.map((l) => (
+                  <label key={l} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="localMercadoria" checked={campos.localMercadoria === l} onChange={() => atualizar("localMercadoria", l)} />
+                    {l}
+                  </label>
+                ))}
+              </div>
+            </div>
+
             <fieldset>
               <legend className="text-sm font-medium mb-2">
                 Motivo da devolução <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
               </legend>
               <div className="flex flex-col gap-2">
-                {MOTIVOS.map((m) => (
-                  <label key={m} className="flex items-center gap-3 text-sm cursor-pointer">
-                    <input
-                      type="radio"
-                      name="motivo"
-                      className="accent-[var(--ntk-laranja)] w-4 h-4"
-                      checked={!motivoOutro && campos.motivo === m}
-                      onChange={() => {
-                        setMotivoOutro(false);
-                        atualizar("motivo", m);
-                      }}
-                    />
+                {MOTIVOS_DEVOLUCAO.map((m) => (
+                  <label key={m} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="motivo" checked={campos.motivo === m} onChange={() => atualizar("motivo", m)} />
                     {m}
                   </label>
                 ))}
-                <label className="flex items-center gap-3 text-sm cursor-pointer">
-                  <input
-                    type="radio"
-                    name="motivo"
-                    className="accent-[var(--ntk-laranja)] w-4 h-4"
-                    checked={motivoOutro}
-                    onChange={() => {
-                      setMotivoOutro(true);
-                      atualizar("motivo", motivoOutroTexto.trim() ? `Outro: ${motivoOutroTexto.trim()}` : "");
-                    }}
-                  />
-                  Outro
-                </label>
-                {motivoOutro && (
-                  <input
-                    className="ntk-input"
-                    placeholder="Descreva o motivo"
-                    value={motivoOutroTexto}
-                    onChange={(e) => {
-                      setMotivoOutroTexto(e.target.value);
-                      atualizar("motivo", e.target.value.trim() ? `Outro: ${e.target.value.trim()}` : "");
-                    }}
-                    autoFocus
-                  />
-                )}
               </div>
             </fieldset>
+
+            <div>
+              <label className="text-sm font-medium block mb-1">
+                Descrição do Motivo <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
+              <textarea
+                className="ntk-input"
+                rows={4}
+                placeholder="Explique o que aconteceu e o que precisa ser feito"
+                value={campos.descricaoMotivo}
+                onChange={(e) => atualizar("descricaoMotivo", e.target.value)}
+              />
+            </div>
 
             <div>
               <label className="text-sm font-medium block mb-1">
@@ -226,7 +224,12 @@ export default function PaginaInicial() {
                   setErro(null);
                 }}
               />
-              <p className="text-xs text-neutral-500 mt-1">Anexe a nota aqui, junto com a solicitação. Tamanho máximo: 15 MB.</p>
+              <p className="text-xs text-neutral-500 mt-1">Anexe a nota aqui, junto com a solicitação. Tamanho máximo: {TAMANHO_MAX_MB} MB.</p>
+              {arquivoGrande && (
+                <p className="text-xs mt-1" style={{ color: "var(--ntk-vermelho)" }}>
+                  Este arquivo passa de {TAMANHO_MAX_MB} MB. Reduza o PDF (ou envie o XML) e tente de novo.
+                </p>
+              )}
             </div>
             {erro && (
               <div
@@ -237,7 +240,10 @@ export default function PaginaInicial() {
               </div>
             )}
 
-            <button type="submit" disabled={enviando} className="ntk-btn-primary py-3 mt-2 text-sm">
+            {!completo && (
+              <p className="text-xs text-neutral-500 text-center">Preencha todos os campos e anexe a NF para liberar o envio.</p>
+            )}
+            <button type="submit" disabled={enviando || !completo} className="ntk-btn-primary py-3 mt-2 text-sm" style={!completo ? { opacity: 0.5, cursor: "not-allowed" } : undefined}>
               {enviando ? "Enviando..." : "Registrar solicitação"}
             </button>
           </form>

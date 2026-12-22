@@ -86,6 +86,6 @@ export function calcularPrazoLimite(horasUteis: number, referencia = new Date())
 }
 
 export function estaAtrasado(prazoLimite: string | null, status: string): boolean {
-  if (!prazoLimite || status === "concluido") return false;
+  if (!prazoLimite || status === "concluido" || status === "bloqueado") return false;
   return new Date(prazoLimite).getTime() < Date.now();
 }

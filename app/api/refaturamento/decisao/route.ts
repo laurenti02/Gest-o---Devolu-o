@@ -10,8 +10,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { id, decisao, comentario } = await req.json();
-  if (!["aprovado", "reprovado"].includes(decisao)) {
+  if (!["aprovado", "retornado"].includes(decisao)) {
     return NextResponse.json({ erro: "Decisão inválida." }, { status: 400 });
+  }
+  if (decisao === "retornado" && !String(comentario ?? "").trim()) {
+    return NextResponse.json({ erro: "Explique o que o solicitante precisa corrigir." }, { status: 400 });
   }
 
   const r = (await db.select().from(schema.refaturamentos).where(eq(schema.refaturamentos.id, Number(id))))[0];
@@ -22,8 +25,9 @@ export async function POST(req: NextRequest) {
 
   await db.update(schema.refaturamentos)
     .set({
-      status: decisao,
+      status: decisao === "aprovado" ? "aprovado" : "retornado_solicitante",
       etapaAtual: decisao === "aprovado" ? "recebimento" : null,
+      etapaRetorno: null,
       aprovadorEmail: sessao.email,
       aprovadorNome: sessao.nome,
       decisaoEm: new Date().toISOString(),
@@ -34,7 +38,7 @@ export async function POST(req: NextRequest) {
   await db.insert(schema.refaturamentoHistorico).values({
     refaturamentoId: r.id,
     usuario: sessao.nome,
-    acao: `Solicitação ${decisao} pelo ADM`,
+    acao: decisao === "aprovado" ? "Solicitação aprovada pelo ADM" : "Retornada ao solicitante — ADM",
     comentario: String(comentario ?? "").trim() || null,
   });
 

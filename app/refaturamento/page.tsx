@@ -3,6 +3,9 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { MarcaNTK } from "@/components/MarcaNTK";
+import { MOTIVOS_REFATURAMENTO } from "@/lib/motivos";
+
+const TAMANHO_MAX_MB = 4;
 
 const CAMPOS_INICIAIS = {
   solicitante: "",
@@ -15,6 +18,7 @@ const CAMPOS_INICIAIS = {
   novoDestinatario: "",
   novoCnpj: "",
   motivo: "",
+  descricaoMotivo: "",
 };
 
 export default function PaginaRefaturamento() {
@@ -30,11 +34,17 @@ export default function PaginaRefaturamento() {
     setCampos((c) => ({ ...c, [campo]: valor }));
   }
 
+  const arquivoGrande = !!arquivoNf && arquivoNf.size > TAMANHO_MAX_MB * 1024 * 1024;
+  // Só libera o envio com tudo preenchido (novo destinatário/CNPJ só quando há troca)
+  const { novoDestinatario: _nd, novoCnpj: _nc, ...obrigatorios } = campos;
+  void _nd; void _nc;
+  const completo = Object.values(obrigatorios).every((v) => v.trim() !== "") && !!arquivoNf && !arquivoGrande;
+
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro(null);
-    if (!arquivoNf) {
-      setErro("Anexe a Nota Fiscal de origem (PDF, XML ou imagem) no final do formulário.");
+    if (!completo || !arquivoNf) {
+      setErro("Preencha todas as informações e anexe a Nota Fiscal de origem.");
       return;
     }
     setEnviando(true);
@@ -145,14 +155,28 @@ export default function PaginaRefaturamento() {
             <Campo label="Novo destinatário (se houver troca)" valor={campos.novoDestinatario} onChange={(v) => atualizar("novoDestinatario", v)} placeholder="Deixe em branco se não muda" obrigatorio={false} />
             <Campo label="Novo CNPJ (se houver troca)" valor={campos.novoCnpj} onChange={(v) => atualizar("novoCnpj", v)} placeholder="Deixe em branco se não muda" obrigatorio={false} />
 
+            <fieldset>
+              <legend className="text-sm font-medium mb-2">
+                Motivo do refaturamento <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </legend>
+              <div className="flex flex-col gap-2">
+                {MOTIVOS_REFATURAMENTO.map((m) => (
+                  <label key={m} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="motivo" checked={campos.motivo === m} onChange={() => atualizar("motivo", m)} /> {m}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <div>
-              <label className="text-sm font-medium block mb-1">Motivo do refaturamento</label>
+              <label className="text-sm font-medium block mb-1">
+                Descrição do Motivo <span style={{ color: "var(--ntk-vermelho)" }}>*</span>
+              </label>
               <textarea
                 className="ntk-input min-h-[100px]"
-                value={campos.motivo}
-                onChange={(e) => atualizar("motivo", e.target.value)}
-                placeholder="Erro de destinatário, valores, impostos, recusa da mercadoria etc."
-                required
+                value={campos.descricaoMotivo}
+                onChange={(e) => atualizar("descricaoMotivo", e.target.value)}
+                placeholder="Explique o que aconteceu e o que precisa ser corrigido na nota"
               />
             </div>
 
@@ -170,7 +194,12 @@ export default function PaginaRefaturamento() {
                   setErro(null);
                 }}
               />
-              <p className="text-xs text-neutral-500 mt-1">Tamanho máximo: 15 MB.</p>
+              <p className="text-xs text-neutral-500 mt-1">Tamanho máximo: {TAMANHO_MAX_MB} MB.</p>
+              {arquivoGrande && (
+                <p className="text-xs mt-1" style={{ color: "var(--ntk-vermelho)" }}>
+                  Este arquivo passa de {TAMANHO_MAX_MB} MB. Reduza o PDF (ou envie o XML) e tente de novo.
+                </p>
+              )}
             </div>
 
             {erro && (
@@ -179,7 +208,10 @@ export default function PaginaRefaturamento() {
               </div>
             )}
 
-            <button type="submit" disabled={enviando} className="ntk-btn-primary py-3 mt-2 text-sm">
+            {!completo && (
+              <p className="text-xs text-neutral-500 text-center">Preencha todos os campos obrigatórios e anexe a NF para liberar o envio.</p>
+            )}
+            <button type="submit" disabled={enviando || !completo} className="ntk-btn-primary py-3 mt-2 text-sm" style={!completo ? { opacity: 0.5, cursor: "not-allowed" } : undefined}>
               {enviando ? "Enviando..." : "Registrar solicitação"}
             </button>
           </form>
