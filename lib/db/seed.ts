@@ -25,6 +25,8 @@ const usuarios: Usuario[] = [
   { nome: "Kaio Morais", email: "kaio.morais@gruponautika.com.br", perfil: "validacao_nfd" },
   { nome: "Leidiane Morais", email: "leidiane.morais@gruponautika.com.br", perfil: "admin" },
   { nome: "Victoria Sturaro", email: "victoria.sturaro@gruponautika.com.br", perfil: "admin" },
+  { nome: "Anderson Silva", email: "anderson.silva@gruponautika.com.br", perfil: "admin" },
+  { nome: "Sabrina Souza", email: "sabrina.souza@gruponautika.com.br", perfil: "admin" },
   { nome: "Matheus Calixto", email: "matheus.calixto@gruponautika.com.br", perfil: "coleta" },
   { nome: "Gabriel Vieira", email: "gabriel.vieira@gruponautika.com.br", perfil: "coleta" },
   { nome: "Joice Sousa", email: "joice.sousa@gruponautika.com.br", perfil: "coleta" },
