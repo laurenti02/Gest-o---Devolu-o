@@ -31,7 +31,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const sessao = await getSessao();
   if (!sessao || !PERFIS_DECISORES.includes(sessao.perfil)) {
-    return NextResponse.json({ erro: "Somente Diretoria ou Gerência podem decidir." }, { status: 401 });
+    return NextResponse.json({ erro: "Somente ADM, Diretoria ou Gerência podem decidir." }, { status: 401 });
   }
 
   const { solicitacaoId, decisao, comentario } = await req.json();

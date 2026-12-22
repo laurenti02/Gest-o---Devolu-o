@@ -142,7 +142,7 @@ export default function PaginaProtocolo() {
 
               {dados.status === "aguardando_aprovacao" && (
                 <p className="text-sm text-neutral-600 mt-5">
-                  Sua solicitação e a NF de devolução foram recebidas e estão em análise pela Diretoria ou Gerência.
+                  Sua solicitação e a NF de devolução foram recebidas e estão em análise pelo ADM, Diretoria ou Gerência.
                   Acompanhe o andamento por esta página.
                 </p>
               )}

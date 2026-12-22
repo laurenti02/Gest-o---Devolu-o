@@ -35,7 +35,7 @@ export default async function PaginaAprovacoes() {
       <div className="ntk-view">
         <h1 className="font-display text-2xl font-bold mb-1">Fila de aprovações</h1>
         <p className="text-sm text-neutral-600 mb-6">
-          Basta a decisão de um responsável (Diretoria ou Gerência): aprovando, a solicitação segue direto para o ADM; se faltar algo, retorne ao solicitante.
+          Basta a decisão de um responsável (ADM, Diretoria ou Gerência): aprovando, a solicitação segue direto para o ADM; se faltar algo, retorne ao solicitante.
         </p>
         <ListaAprovacoes solicitacoesIniciais={comDecisoes} emailUsuario={sessao.email} podeDecidir={PERFIS_DECISORES.includes(sessao.perfil)} />
       </div>

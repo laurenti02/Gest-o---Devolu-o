@@ -111,7 +111,7 @@ export function ListaAprovacoes({
             </div>
 
             {!podeDecidir ? (
-              <p className="text-xs text-neutral-500">Somente Diretoria ou Gerência decidem. Você pode acompanhar a fila.</p>
+              <p className="text-xs text-neutral-500">Somente ADM, Diretoria ou Gerência decidem. Você pode acompanhar a fila.</p>
             ) : (
               <>
                 <textarea
