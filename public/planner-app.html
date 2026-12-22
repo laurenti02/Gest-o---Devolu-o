@@ -678,6 +678,10 @@ th{color:var(--text) !important; border-bottom:2px solid var(--text) !important;
 #loginScreen .login-error{color:#ff8b8b;}
 #loginScreen .login-shortcut-btn.alt{background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.16);}
 #loginScreen .login-shortcut-btn.alt:hover{background:rgba(255,255,255,.14);}
+.login-forgot{text-align:right; margin:-4px 0 8px;}
+.login-forgot a{color:#ff8a3d; font-size:12.5px; text-decoration:none; font-weight:600;}
+.login-forgot a:hover{text-decoration:underline;}
+.login-ok{font-size:12.5px; color:#7ee2a8; margin:4px 0 10px; min-height:16px; line-height:1.4;}
 @media (max-width:960px){ .login-hero{display:none;} #loginScreen{gap:0;} }
 </style>
 </head>
@@ -704,10 +708,37 @@ th{color:var(--text) !important; border-bottom:2px solid var(--text) !important;
         <label>Senha</label>
         <input type="password" id="loginPassword" placeholder="Sua senha" autocomplete="current-password">
       </div>
+      <div class="login-forgot"><a href="#" id="btnEsqueci">Esqueci minha senha</a></div>
       <div class="login-error" id="loginError"></div>
       <button class="btn btn-primary" id="btnEntrar" style="width:100%; justify-content:center;">Entrar</button>
       <div class="login-divider">ou</div>
       <button class="btn btn-ghost" id="btnIrCadastro" style="width:100%; justify-content:center;">Criar meu planner</button>
+    </div>
+
+    <div id="forgotPanel" style="display:none;">
+      <div class="login-sub" style="margin-bottom:16px;">Informe o e-mail do seu planner. Enviaremos um link para você criar uma nova senha.</div>
+      <div class="login-field">
+        <label>E-mail</label>
+        <input type="email" id="esqueciEmail" placeholder="voce@gruponautika.com.br" autocomplete="username">
+      </div>
+      <div class="login-error" id="esqueciError"></div>
+      <div class="login-ok" id="esqueciOk"></div>
+      <button class="btn btn-primary" id="btnEnviarLink" style="width:100%; justify-content:center;">Enviar link por e-mail</button>
+      <button class="btn btn-ghost" id="btnVoltarLogin1" style="width:100%; justify-content:center; margin-top:8px;">← Voltar ao login</button>
+    </div>
+
+    <div id="resetPanel" style="display:none;">
+      <div class="login-sub" style="margin-bottom:16px;">Crie sua nova senha.</div>
+      <div class="login-field">
+        <label>Nova senha</label>
+        <input type="password" id="resetSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+      <div class="login-field">
+        <label>Repita a nova senha</label>
+        <input type="password" id="resetSenha2" placeholder="Repita a senha" autocomplete="new-password">
+      </div>
+      <div class="login-error" id="resetError"></div>
+      <button class="btn btn-primary" id="btnSalvarReset" style="width:100%; justify-content:center;">Salvar nova senha</button>
     </div>
 
     <div id="signupPanel" style="display:none;">
@@ -1473,14 +1504,16 @@ document.addEventListener('DOMContentLoaded', ()=>{
 /* ============================================================
    AUTENTICAÇÃO (login/cadastro via API, sessão em cookie)
 ============================================================ */
+function showPanel(id){
+  ['loginPanel','signupPanel','forgotPanel','resetPanel'].forEach(p=>{ document.getElementById(p).style.display = (p===id?'block':'none'); });
+}
 function showLoginPanel(){
-  document.getElementById('loginPanel').style.display='block';
-  document.getElementById('signupPanel').style.display='none';
+  showPanel('loginPanel');
+  document.getElementById('loginError').style.color='';
   document.getElementById('loginError').textContent='';
 }
 function showSignupPanel(){
-  document.getElementById('loginPanel').style.display='none';
-  document.getElementById('signupPanel').style.display='block';
+  showPanel('signupPanel');
   document.getElementById('novoError').textContent='';
 }
 
@@ -1506,6 +1539,50 @@ async function logout(){
 }
 
 document.addEventListener('DOMContentLoaded', ()=>{
+  // link "Esqueci minha senha"
+  document.getElementById('btnEsqueci').addEventListener('click', e=>{
+    e.preventDefault();
+    document.getElementById('esqueciEmail').value = document.getElementById('loginEmail').value.trim();
+    document.getElementById('esqueciError').textContent=''; document.getElementById('esqueciOk').textContent='';
+    showPanel('forgotPanel');
+  });
+  document.getElementById('btnVoltarLogin1').addEventListener('click', showLoginPanel);
+  document.getElementById('btnEnviarLink').addEventListener('click', async ()=>{
+    const email = document.getElementById('esqueciEmail').value.trim();
+    const errEl = document.getElementById('esqueciError'), okEl = document.getElementById('esqueciOk');
+    errEl.textContent=''; okEl.textContent='';
+    if(!email){ errEl.textContent='Informe o e-mail.'; return; }
+    const btn = document.getElementById('btnEnviarLink'); btn.disabled = true;
+    try{
+      const res = await fetch('/api/planner/auth/forgot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email})});
+      const body = await res.json();
+      if(!res.ok){ errEl.textContent = body.error || 'Não foi possível enviar.'; }
+      else { okEl.textContent = body.mensagem; }
+    }catch(e){ errEl.textContent='Erro de conexão. Tente novamente.'; }
+    btn.disabled = false;
+  });
+  document.getElementById('esqueciEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btnEnviarLink').click(); });
+
+  // chegou pelo link do e-mail (?reset=...)
+  const resetToken = new URLSearchParams(location.search).get('reset');
+  if(resetToken){
+    showPanel('resetPanel');
+    document.getElementById('btnSalvarReset').addEventListener('click', async ()=>{
+      const a = document.getElementById('resetSenha').value, b = document.getElementById('resetSenha2').value;
+      const errEl = document.getElementById('resetError'); errEl.textContent='';
+      if(a.length < 6){ errEl.textContent='A senha deve ter pelo menos 6 caracteres.'; return; }
+      if(a !== b){ errEl.textContent='As senhas não conferem.'; return; }
+      try{
+        const res = await fetch('/api/planner/auth/reset', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: resetToken, newPassword: a})});
+        const body = await res.json();
+        if(!res.ok){ errEl.textContent = body.error || 'Não foi possível salvar.'; return; }
+        history.replaceState(null,'','/planner');
+        showLoginPanel();
+        document.getElementById('loginError').style.color='#7ee2a8';
+        document.getElementById('loginError').textContent='Senha alterada! Entre com a nova senha.';
+      }catch(e){ errEl.textContent='Erro de conexão. Tente novamente.'; }
+    });
+  }
   document.getElementById('btnIrCadastro').addEventListener('click', showSignupPanel);
   document.getElementById('btnIrLogin').addEventListener('click', showLoginPanel);
 
@@ -1608,16 +1685,17 @@ function updateClock(){
 }
 setInterval(updateClock, 60000);
 document.addEventListener('DOMContentLoaded', async ()=>{
+  const temReset = new URLSearchParams(location.search).has('reset');
   try{
     const res = await fetch('/api/planner/auth/me', {credentials:'include'});
-    if(res.ok){
+    if(res.ok && !temReset){
       const user = await res.json();
       await enterApp(user);
       return;
     }
   }catch(e){}
   document.getElementById('loginScreen').style.display='flex';
-  showLoginPanel();
+  if(temReset) showPanel('resetPanel'); else showLoginPanel();
 });
 </script>
 </body>
