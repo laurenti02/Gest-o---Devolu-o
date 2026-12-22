@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
-import { getSessao, PERFIS_ADM } from "@/lib/auth";
+import { getSessao, PERFIS_REFAT_DECISORES } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   const sessao = await getSessao();
-  if (!sessao || !PERFIS_ADM.includes(sessao.perfil)) {
+  if (!sessao || !PERFIS_REFAT_DECISORES.includes(sessao.perfil)) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
 

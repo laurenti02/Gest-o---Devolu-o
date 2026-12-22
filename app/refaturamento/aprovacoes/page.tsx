@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessao, PERFIS_ADM, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
+import { getSessao, PERFIS_REFAT_DECISORES, PERFIS_REFATURAMENTO_LEITURA } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { ShellInterno } from "@/components/ShellInterno";
@@ -10,7 +10,7 @@ export default async function PaginaAprovacoesRefaturamento() {
   const sessao = await getSessao();
   if (!sessao) redirect("/login?redirect=/refaturamento/aprovacoes");
   const somenteLeitura = PERFIS_REFATURAMENTO_LEITURA.includes(sessao.perfil);
-  if (!PERFIS_ADM.includes(sessao.perfil) && !somenteLeitura) redirect("/admin");
+  if (!PERFIS_REFAT_DECISORES.includes(sessao.perfil) && !somenteLeitura) redirect("/admin");
 
   const pendentes = await db
     .select()
