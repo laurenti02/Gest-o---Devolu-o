@@ -43,6 +43,7 @@ export function ShellInterno({
 
   const links: { href: string; label: string }[] = [];
   if (PERFIS_ADM.includes(perfil)) links.push({ href: "/admin", label: "Painel ADM" });
+  if (PERFIS_ADM.includes(perfil)) links.push({ href: "/admin/planner-senhas", label: "Senhas do Planner" });
   if (PERFIS_APROVACAO.includes(perfil)) {
     links.push({ href: "/aprovacoes", label: "Devolução · Aprovações" });
     links.push({ href: "/relatorio", label: "Devolução · Relatório" });

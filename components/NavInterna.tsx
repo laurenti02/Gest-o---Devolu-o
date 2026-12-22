@@ -11,6 +11,7 @@ export function NavInterna({ perfil }: { perfil: string }) {
 
   if (PERFIS_ADM.includes(perfil)) {
     links.push({ href: "/admin", label: "Painel ADM" });
+    links.push({ href: "/admin/planner-senhas", label: "Senhas do Planner" });
   }
   if (PERFIS_APROVACAO.includes(perfil)) {
     links.push({ href: "/aprovacoes", label: "Devolução · Aprovações" });

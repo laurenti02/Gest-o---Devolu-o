@@ -716,29 +716,15 @@ th{color:var(--text) !important; border-bottom:2px solid var(--text) !important;
     </div>
 
     <div id="forgotPanel" style="display:none;">
-      <div class="login-sub" style="margin-bottom:16px;">Informe o e-mail do seu planner. Enviaremos um link para você criar uma nova senha.</div>
+      <div class="login-sub" style="margin-bottom:16px;">Informe o e-mail do seu planner. O administrador vai receber o pedido e te passar uma senha temporária.</div>
       <div class="login-field">
         <label>E-mail</label>
         <input type="email" id="esqueciEmail" placeholder="voce@gruponautika.com.br" autocomplete="username">
       </div>
       <div class="login-error" id="esqueciError"></div>
       <div class="login-ok" id="esqueciOk"></div>
-      <button class="btn btn-primary" id="btnEnviarLink" style="width:100%; justify-content:center;">Enviar link por e-mail</button>
+      <button class="btn btn-primary" id="btnEnviarLink" style="width:100%; justify-content:center;">Pedir nova senha</button>
       <button class="btn btn-ghost" id="btnVoltarLogin1" style="width:100%; justify-content:center; margin-top:8px;">← Voltar ao login</button>
-    </div>
-
-    <div id="resetPanel" style="display:none;">
-      <div class="login-sub" style="margin-bottom:16px;">Crie sua nova senha.</div>
-      <div class="login-field">
-        <label>Nova senha</label>
-        <input type="password" id="resetSenha" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-      </div>
-      <div class="login-field">
-        <label>Repita a nova senha</label>
-        <input type="password" id="resetSenha2" placeholder="Repita a senha" autocomplete="new-password">
-      </div>
-      <div class="login-error" id="resetError"></div>
-      <button class="btn btn-primary" id="btnSalvarReset" style="width:100%; justify-content:center;">Salvar nova senha</button>
     </div>
 
     <div id="signupPanel" style="display:none;">
@@ -1505,7 +1491,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
    AUTENTICAÇÃO (login/cadastro via API, sessão em cookie)
 ============================================================ */
 function showPanel(id){
-  ['loginPanel','signupPanel','forgotPanel','resetPanel'].forEach(p=>{ document.getElementById(p).style.display = (p===id?'block':'none'); });
+  ['loginPanel','signupPanel','forgotPanel'].forEach(p=>{ document.getElementById(p).style.display = (p===id?'block':'none'); });
 }
 function showLoginPanel(){
   showPanel('loginPanel');
@@ -1563,26 +1549,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
   document.getElementById('esqueciEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btnEnviarLink').click(); });
 
-  // chegou pelo link do e-mail (?reset=...)
-  const resetToken = new URLSearchParams(location.search).get('reset');
-  if(resetToken){
-    showPanel('resetPanel');
-    document.getElementById('btnSalvarReset').addEventListener('click', async ()=>{
-      const a = document.getElementById('resetSenha').value, b = document.getElementById('resetSenha2').value;
-      const errEl = document.getElementById('resetError'); errEl.textContent='';
-      if(a.length < 6){ errEl.textContent='A senha deve ter pelo menos 6 caracteres.'; return; }
-      if(a !== b){ errEl.textContent='As senhas não conferem.'; return; }
-      try{
-        const res = await fetch('/api/planner/auth/reset', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: resetToken, newPassword: a})});
-        const body = await res.json();
-        if(!res.ok){ errEl.textContent = body.error || 'Não foi possível salvar.'; return; }
-        history.replaceState(null,'','/planner');
-        showLoginPanel();
-        document.getElementById('loginError').style.color='#7ee2a8';
-        document.getElementById('loginError').textContent='Senha alterada! Entre com a nova senha.';
-      }catch(e){ errEl.textContent='Erro de conexão. Tente novamente.'; }
-    });
-  }
   document.getElementById('btnIrCadastro').addEventListener('click', showSignupPanel);
   document.getElementById('btnIrLogin').addEventListener('click', showLoginPanel);
 
@@ -1685,17 +1651,16 @@ function updateClock(){
 }
 setInterval(updateClock, 60000);
 document.addEventListener('DOMContentLoaded', async ()=>{
-  const temReset = new URLSearchParams(location.search).has('reset');
   try{
     const res = await fetch('/api/planner/auth/me', {credentials:'include'});
-    if(res.ok && !temReset){
+    if(res.ok){
       const user = await res.json();
       await enterApp(user);
       return;
     }
   }catch(e){}
   document.getElementById('loginScreen').style.display='flex';
-  if(temReset) showPanel('resetPanel'); else showLoginPanel();
+  showLoginPanel();
 });
 </script>
 </body>
