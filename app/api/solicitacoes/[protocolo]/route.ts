@@ -54,6 +54,16 @@ export async function GET(
     status: solicitacao.status,
     statusLabel: STATUS_LABEL[solicitacao.status] ?? solicitacao.status,
     criadoEm: solicitacao.criadoEm,
+    etapaAtual:
+      solicitacao.status === "aguardando_aprovacao"
+        ? "Em aprovação"
+        : solicitacao.status === "concluido" || solicitacao.etapaAtual === "concluido"
+          ? "Concluída"
+          : solicitacao.status === "reprovado"
+            ? "Encerrada"
+            : solicitacao.status === "retornado_solicitante"
+              ? "Aguardando correção do solicitante"
+              : (SETOR_LABEL[solicitacao.etapaAtual ?? ""] ?? null),
     nfJaAnexada: Boolean(anexo),
     retornada,
     motivoRetorno,
